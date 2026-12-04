@@ -1,0 +1,2294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FluvioIntel — Environmental Water Intelligence &amp; Restoration Platform | Telangana</title>
+  <meta name="description" content="FluvioIntel is an advanced Environmental Water Quality &amp; Restoration Intelligence Platform for Telangana, utilizing predictive machine learning (HistGradientBoosting, SHAP, PCA) and real-time sensor analytics." />
+  <meta name="keywords" content="water quality, Telangana, environmental intelligence, potability, restoration, machine learning, FluvioIntel, BIS standards" />
+  <meta name="author" content="Telangana Environmental &amp; Hydrological Operations" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#080f1d" />
+
+  <!-- Canonical & Favicon -->
+  <link rel="canonical" href="http://localhost:3000/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:title" content="FluvioIntel — Environmental Water Intelligence &amp; Restoration" />
+  <meta property="og:description" content="State-level water quality classification, anomaly screening, and restoration monitoring across all 33 Telangana districts." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="http://localhost:3000/" />
+  <meta property="og:image" content="/favicon.svg" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Custom Design System Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Particle-field background (Three.js r158, served from node_modules) -->
+  <link rel="stylesheet" href="css/bg.css" />
+  <script type="importmap">
+    { "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/examples/jsm/": "/node_modules/three/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <div class="bg-field" aria-hidden="true"><canvas id="bg-canvas"></canvas></div>
+  <div class="app-container">
+    <!-- TOP NAVIGATION BAR (FLOATING ISLAND) -->
+    <header class="app-navbar">
+      <div class="navbar-brand">
+        <svg class="brand-logo-icon" width="38" height="34" viewBox="0 0 48 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="archGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00e5ff"/>
+              <stop offset="100%" stop-color="#0077b6"/>
+            </linearGradient>
+          </defs>
+          <!-- Curved glowing arch above city -->
+          <path d="M 12 22 A 15 15 0 0 1 36 22" stroke="url(#archGrad)" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.9"/>
+          <!-- Modern skyline towers -->
+          <rect x="18" y="14" width="3.5" height="11" rx="0.8" fill="#e0f2fe" opacity="0.95"/>
+          <rect x="23" y="10" width="4.5" height="15" rx="0.8" fill="#38bdf8"/>
+          <rect x="29" y="15" width="3.5" height="10" rx="0.8" fill="#bae6fd" opacity="0.9"/>
+          <line x1="25.25" y1="6.5" x2="25.25" y2="10" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Green foliage / leaves on banks -->
+          <path d="M 28 26 C 34 23, 38 25, 36 29 C 33 29, 30 28, 28 26 Z" fill="url(#leafGrad)"/>
+          <path d="M 27 25 C 31 22, 34 23, 33 26 C 31 26, 29 25.5, 27 25 Z" fill="#6ee7b7"/>
+          <!-- Winding river in foreground -->
+          <path d="M 10 37 C 22 36, 18 30, 26 27 C 27.5 26.5, 28.5 28, 25 30 C 18 33, 20 37, 7 38 Z" fill="url(#riverGrad)"/>
+          <path d="M 8 36 C 18 34, 16 30, 24 28" stroke="#e0f2fe" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+        </svg>
+        <span class="brand-title">Fluvio<span class="brand-highlight">Intel</span></span>
+        <span class="nav-divider"></span>
+      </div>
+
+      <nav class="navbar-menu" id="navbarMenu">
+        <a class="nav-link active" data-tab="tab-dashboard">
+          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-link" data-tab="tab-sample-analysis">
+          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+          </svg>
+          <span>Water Testing</span>
+        </a>
+
+        <!-- Restoration Operations Dropdown -->
+        <div class="nav-dropdown">
+          <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Restoration Operations menu">
+            <svg class="nav-svg-icon nav-icon-leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+            <span>Restoration Operations</span>
+            <span class="dropdown-chevron">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-link" data-tab="tab-cleaning">
+              <span class="nav-icon">🧹</span>
+              <div>
+                <strong>Active Cleaning</strong>
+                <small>Live remediation pipeline &amp; schedules</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-daily-progress">
+              <span class="nav-icon">📅</span>
+              <div>
+                <strong>Day-by-Day Tracking</strong>
+                <small>Parameter evolution &amp; milestones</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-restoration">
+              <span class="nav-icon">🌱</span>
+              <div>
+                <strong>Restoration Projects</strong>
+                <small>Parameter-wise restoration tracking</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-treatment-engine">
+              <span class="nav-icon">⚙️</span>
+              <div>
+                <strong>Treatment Procedures</strong>
+                <small>Engineering procedures &amp; evidence</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-leaderboard">
+              <span class="nav-icon">🏆</span>
+              <div>
+                <strong>Station Leaderboard</strong>
+                <small>Rankings of improved &amp; urgent bodies</small>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Monitoring & Stations Dropdown -->
+        <div class="nav-dropdown">
+          <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Monitoring and Stations menu">
+            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+              <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path>
+            </svg>
+            <span>Monitoring &amp; Stations</span>
+            <span class="dropdown-chevron">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-link" data-tab="tab-district">
+              <span class="nav-icon">🗺️</span>
+              <div>
+                <strong>District Explorer Map</strong>
+                <small>Telangana geographic quality map</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-water-body">
+              <span class="nav-icon">📍</span>
+              <div>
+                <strong>Station Profiles &amp; Samples</strong>
+                <small>Detailed monitoring station inspection</small>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Trends & Reports Dropdown -->
+        <div class="nav-dropdown">
+          <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Trends and Reports menu">
+            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 20V10"></path>
+              <path d="M12 20V4"></path>
+              <path d="M6 20v-6"></path>
+            </svg>
+            <span>Trends &amp; Reports</span>
+            <span class="dropdown-chevron">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-link" data-tab="tab-history">
+              <span class="nav-icon">📈</span>
+              <div>
+                <strong>Historical Trends</strong>
+                <small>Multi-year quality variation trends</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-alerts">
+              <span class="nav-icon">🔔</span>
+              <div>
+                <strong>Deterioration Alerts</strong>
+                <small>Adaptive real-time parameter alerts</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-reports">
+              <span class="nav-icon">📑</span>
+              <div>
+                <strong>Analytical Reports</strong>
+                <small>Formal environmental audit summaries</small>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Diagnostics & Standards Dropdown -->
+        <div class="nav-dropdown">
+          <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Diagnostics and Standards menu">
+            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span>Diagnostics &amp; Standards</span>
+            <span class="dropdown-chevron">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-link" data-tab="tab-chemical-params">
+              <span class="nav-icon">🧬</span>
+              <div>
+                <strong>Chemical Standards</strong>
+                <small>BIS IS 10500:2012 compliance criteria</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-anomaly">
+              <span class="nav-icon">⚠️</span>
+              <div>
+                <strong>Anomaly &amp; Rarity Audit</strong>
+                <small>Statistical outlier screening</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-clustering">
+              <span class="nav-icon">🫧</span>
+              <div>
+                <strong>Water Profile Patterns</strong>
+                <small>Chemical similarity clustering</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-pca">
+              <span class="nav-icon">📉</span>
+              <div>
+                <strong>Variance &amp; PCA Analysis</strong>
+                <small>Multivariate Hotelling T² boundary</small>
+              </div>
+            </a>
+            <a class="nav-link" data-tab="tab-ml-lab">
+              <span class="nav-icon">🔬</span>
+              <div>
+                <strong>Model Diagnostic Lab</strong>
+                <small>Validation metrics &amp; test confusion matrix</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="navbar-actions">
+        <button class="nav-icon-btn" id="navBtnSearch" title="Quick Search &amp; Explorer" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button class="nav-icon-btn" id="navBtnNotifications" title="Deterioration Alerts" aria-label="Notifications">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="nav-badge" id="navAlertBadge">1</span>
+        </button>
+        <div class="nav-profile-container">
+          <button class="nav-profile-btn" id="navUserProfile" title="Account &amp; Role" aria-label="User Account">
+            <span class="nav-avatar" id="navAvatar">FI</span>
+            <span class="dropdown-chevron">▾</span>
+          </button>
+          <div class="nav-profile-menu" id="navProfileMenu" style="display:none;">
+            <div class="profile-header">
+              <strong id="profileUserName">Guest (Read-Only)</strong>
+              <small id="profileUserRole">Not signed in — sign in to submit data</small>
+            </div>
+            <hr class="profile-divider">
+            <a class="profile-item" id="btnProfileAuth">
+              <span>🔑</span> <span id="lblProfileAuth">Sign In / Register</span>
+            </a>
+            <a class="profile-item" id="btnProfileScreenSample">
+              <span>🧪</span> Screen Water Sample
+            </a>
+            <a class="profile-item" id="btnProfileRegisterProject" style="display:none;">
+              <span>🌱</span> Register Restoration
+            </a>
+            <a class="profile-item" id="btnProfileViewAudit">
+              <span>📑</span> Environmental Audit
+            </a>
+            <a class="profile-item" id="btnProfileSignOut" style="display:none; color:#e11d48;">
+              <span>🚪</span> Sign Out
+            </a>
+          </div>
+        </div>
+        <button class="navbar-mobile-toggle" id="navMobileToggle" aria-label="Toggle navigation menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN APPLICATION CONTENT -->
+    <main class="main-content">
+      <!-- CONTEXT TITLE BANNER -->
+      <header class="page-context-banner">
+        <div class="page-title">
+          <h2 id="currentTabTitle">Water Intelligence Overview</h2>
+          <p id="currentTabDesc">State-level water quality classification, abnormal screening, and restoration monitoring.</p>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <section class="tab-pane active" id="tab-dashboard">
+          <!-- KPI Metrics Row -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Recorded Samples</span>
+              <span class="kpi-value" id="kpiTotalSamples">38,500</span>
+              <span class="kpi-subtitle">Telangana Environmental Dataset</span>
+            </div>
+            <div class="kpi-card kpi-good">
+              <span class="kpi-label">Dataset Label: Potable (Historical)</span>
+              <span class="kpi-value" id="kpiGoodSamples">9,531</span>
+              <span class="kpi-subtitle">24.8% dataset label (not BIS safety)</span>
+            </div>
+            <div class="kpi-card kpi-bad">
+              <span class="kpi-label">Dataset Label: Not Potable</span>
+              <span class="kpi-value" id="kpiPoorSamples">28,969</span>
+              <span class="kpi-subtitle">Majority-class dataset label</span>
+            </div>
+            <div class="kpi-card kpi-warn">
+              <span class="kpi-label">Statistical Anomalies (IF / LOF / RZ)</span>
+              <span class="kpi-value" id="kpiAnomalies">770</span>
+              <span class="kpi-subtitle">Rarity flag only (not a safety violation)</span>
+            </div>
+            <div class="kpi-card kpi-teal">
+              <span class="kpi-label">Active Restorations</span>
+              <span class="kpi-value" id="kpiRestorations">1</span>
+              <span class="kpi-subtitle">Monitored Water Bodies</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Districts Covered</span>
+              <span class="kpi-value" id="kpiDistricts">33</span>
+              <span class="kpi-subtitle">Across 5 Water Source Types</span>
+            </div>
+          </div>
+
+          <!-- Screening Verdict Separation (Rule-Based BIS vs Statistical Anomaly) -->
+          <div class="card" style="margin-top:20px; margin-bottom:20px; background:#f8fafc;">
+            <div class="card-header" style="flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3>Screening Verdict Separation (Full Dataset)</h3>
+                <p id="dashViewSubtitle">BIS-adjusted (permissible limits, systemic parameters excluded)</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div class="btn-group" role="group" aria-label="False-alarm validity view selector">
+                  <button type="button" class="btn btn-sm btn-primary fa-view-btn" data-fa-view="adjusted">Adjusted</button>
+                  <button type="button" class="btn btn-sm btn-secondary fa-view-btn" data-fa-view="permissible">Permissible</button>
+                  <button type="button" class="btn btn-sm btn-secondary fa-view-btn" data-fa-view="strict">Strict</button>
+                </div>
+                <span id="dashScoredSource" class="badge badge-neutral">Computing...</span>
+              </div>
+            </div>
+            <div id="dashViewDefinition" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;"></div>
+            <div id="dashSystemicCaveat" style="background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:8px 12px; font-size:12px; color:#78350f; margin-bottom:12px;">
+              Loading dataset exceedance caveat...
+            </div>
+            <div id="dashDatasetFinding" style="background:#f1f5f9; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:8px 12px; font-size:12px; color:var(--navy-900); margin-bottom:12px;">
+              Loading dataset compliance finding...
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-warn">
+                <span class="kpi-label">1. ANOMALOUS (Statistical Rarity)</span>
+                <span class="kpi-value" id="kpiDashAnomalous">–</span>
+                <span class="kpi-subtitle" id="subDashAnomalous">Unusual, no BIS limit exceeded</span>
+              </div>
+              <div class="kpi-card kpi-bad">
+                <span class="kpi-label">2. CONFIRMED VIOLATION / CONCERN (Rule-Based)</span>
+                <span class="kpi-value" id="kpiDashViolations">–</span>
+                <span class="kpi-subtitle" id="subDashViolations">BIS IS 10500:2012 limit exceeded</span>
+              </div>
+              <div class="kpi-card kpi-good">
+                <span class="kpi-label" id="lblDashNormal">3. No BIS concern (adjusted)</span>
+                <span class="kpi-value" id="kpiDashNormal">–</span>
+                <span class="kpi-subtitle" id="subDashNormal">No permissible exceedance outside systemic params</span>
+              </div>
+            </div>
+            <p id="dashSafetyFootnote" style="font-size:11.5px; color:var(--text-muted); margin-top:10px; margin-bottom:0;">
+              Not a safety certificate.
+            </p>
+          </div>
+
+          <!-- Charts Row 1: Water Quality & Sources -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Water Quality Distribution</h3>
+                  <p>Documented potability breakdown across state monitoring sites</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chartQualityDist"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Water Source Types</h3>
+                  <p>Distribution of samples by extraction source</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chartSourceDist"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2: District Comparison & Historical Trend -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>District-wise Quality &amp; Potability</h3>
+                  <p>Comparing compliance and potability rates across top districts</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chartDistrictComp"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Historical Water Quality Trends (2023 - 2025)</h3>
+                  <p>Monthly potability and sample volume across all monitoring stations</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chartHistoricalTrend"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chemical Parameter Baseline Distribution -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>State Chemical Parameter Averages</h3>
+                <p>Mean recorded measurements vs BIS IS 10500:2012 permissible limits</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="tableParamAverages">
+                <thead>
+                  <tr>
+                    <th>Chemical Parameter</th>
+                    <th>State Average</th>
+                    <th>BIS Permissible Limit</th>
+                    <th>Acceptable Range</th>
+                    <th>Analytical Significance</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             FEATURE 1: DISTRICT MONITORING STATIONS PROFILE
+             ========================================== -->
+        <section class="tab-pane" id="tab-water-body">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>District Monitoring Station Profile</h3>
+                <p>Select any registered district-level monitoring station across Telangana to inspect recorded samples, chemical baseline statistics, ML assessment, and restoration status.</p>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <select id="selectWaterBodyPicker" class="form-control" aria-label="Select water body station" style="width:320px;">
+                  <option value="">Select an Aggregated District Monitoring Station...</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="background: rgba(30, 58, 138, 0.04); border-left: 4px solid var(--navy-800); padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 13px; color: var(--navy-900);">
+              <strong>Academic Location Authenticity Notice:</strong> Monitoring locations represent aggregated district-level water source records derived from the Telangana Water Quality dataset. Coordinates represent approximate district administrative reference centroids for spatial orientation — not verified individual lake, river, or borewell GPS points.
+            </div>
+
+            <!-- Profile Summary Container -->
+            <div id="wbProfileContainer" hidden>
+              <div class="grid-3" style="margin-bottom:20px;">
+                <div class="card" style="background:#f8fafc;">
+                  <span class="kpi-label">Monitoring Station &amp; Identifier</span>
+                  <span class="kpi-value" id="wbHeaderName" style="font-size:18px; color:var(--navy-900);">–</span>
+                  <span class="kpi-subtitle" id="wbHeaderCategory">Source Category: –</span>
+                </div>
+                <div class="card" style="background:#f8fafc;">
+                  <span class="kpi-label">District &amp; Location Reference</span>
+                  <span class="kpi-value" id="wbHeaderDistrict" style="font-size:18px; color:var(--teal-600);">–</span>
+                  <span class="kpi-subtitle" id="wbHeaderCoords">Approximate Reference Centroid: –</span>
+                </div>
+                <div class="card" style="background:#f8fafc;">
+                  <span class="kpi-label">Current Restoration Status</span>
+                  <span class="kpi-value" id="wbHeaderRestorationStatus" style="font-size:18px; color:var(--emerald-600);">–</span>
+                  <span class="kpi-subtitle" id="wbHeaderSamplesCount">Samples: –</span>
+                </div>
+              </div>
+
+              <!-- Tabs within Station Profile -->
+              <div style="display:flex; gap:10px; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:16px;">
+                <button class="btn btn-primary btn-sm" id="btnWbTabSamples" aria-label="View recorded chemical samples for this station">Recorded Chemical Samples</button>
+                <button class="btn btn-secondary btn-sm" id="btnWbTabStats" aria-label="View parametric baseline statistics for this station">Parametric Baseline Stats</button>
+                <button class="btn btn-secondary btn-sm" id="btnWbTabRestoration" aria-label="View restoration history for this station">Restoration History</button>
+              </div>
+
+              <!-- WB Tab 1: Recorded Samples -->
+              <div id="wbSubPanelSamples">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Available Samples (Click to Screen in ML Lab)</h4>
+                <div class="table-responsive">
+                  <table class="data-table" id="tableWbSamples">
+                    <thead>
+                      <tr>
+                        <th>Sample Code</th>
+                        <th>Sampling Date</th>
+                        <th>pH</th>
+                        <th>Turbidity (NTU)</th>
+                        <th>Hardness</th>
+                        <th>TDS</th>
+                        <th>Ground Truth</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- WB Tab 2: Baseline Stats -->
+              <div id="wbSubPanelStats" hidden>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Chemical Parameter Baseline Statistics</h4>
+                <div class="table-responsive">
+                  <table class="data-table" id="tableWbStats">
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>Mean</th>
+                        <th>Min</th>
+                        <th>Max</th>
+                        <th>5th Percentile</th>
+                        <th>95th Percentile</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- WB Tab 3: Restoration History -->
+              <div id="wbSubPanelRestoration" hidden>
+                <div id="wbRestorationContent"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             2. DISTRICT EXPLORER TAB (MAP & DETAILS)
+             ========================================== -->
+        <section class="tab-pane" id="tab-district">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Telangana Geographic District Explorer</h3>
+                <p>Interactive spatial view of districts, mandals, and monitored water sources</p>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <select id="selectDistrictExplorer" class="form-control" aria-label="Filter by district" style="width:200px;">
+                  <option value="">Select a District...</option>
+                </select>
+                <select id="selectSourceExplorer" class="form-control" aria-label="Filter by water source" style="width:200px;" disabled>
+                  <option value="">Select Water Source...</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnResetDistrictMap">Reset View</button>
+              </div>
+            </div>
+            <div id="districtMap" class="add-on" style="height: 480px; border-radius: var(--radius-md); border: 1px solid var(--border-light);"></div>
+          </div>
+
+          <!-- District Specific Analytics (Shows on selection) -->
+          <div class="card" id="districtAnalyticsCard" hidden>
+            <div class="card-header">
+              <div>
+                <h3 id="selectedDistrictTitle">District Water Profile</h3>
+                <p id="selectedDistrictSub">Detailed statistics, chemical averages and monthly variations</p>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:18px; align-items:stretch;">
+              <div>
+                <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Satellite Imagery Preview</h4>
+                <div id="districtSatMap"></div>
+              </div>
+              <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div>
+                  <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Pinned Location &amp; Spatial Context</h4>
+                  <div id="districtFacts" class="fact-grid"></div>
+                </div>
+                <div id="districtDistWarn" class="text-sm" style="display:none; padding:10px 12px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e;"></div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <h4 style="font-size:14px; margin-bottom:12px; color:var(--navy-900);">Monthly Potability &amp; Trend</h4>
+                <div class="chart-container" style="height:260px;">
+                  <canvas id="chartDistrictMonthly"></canvas>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:14px; margin-bottom:12px; color:var(--navy-900);">Source Quality Breakdown</h4>
+                <div class="table-responsive">
+                  <table class="data-table" id="tableDistrictSources">
+                    <thead>
+                      <tr>
+                        <th>Source</th>
+                        <th>Sample Count</th>
+                        <th>Potable %</th>
+                        <th>Mean pH</th>
+                        <th>Mean Turbidity</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="districtAllParamsWrap" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-light);">
+              <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">All 9 Water Quality Parameters (District Mean)</h4>
+              <div id="districtAllParamsBox" class="fact-grid"></div>
+            </div>
+
+            <div id="districtSourceSamplesWrap" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-light); display:none;">
+              <h4 id="districtSourceSamplesTitle" style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Source Samples</h4>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Sample ID</th>
+                      <th>Timestamp</th>
+                      <th>pH</th>
+                      <th>Hardness</th>
+                      <th>TDS</th>
+                      <th>Chloramines</th>
+                      <th>Sulfate</th>
+                      <th>Conductivity</th>
+                      <th>Org. Carbon</th>
+                      <th>THM</th>
+                      <th>Turbidity</th>
+                      <th>Potable</th>
+                    </tr>
+                  </thead>
+                  <tbody id="districtSourceSamplesBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-light);">
+              <div id="districtCleanNextBox" style="margin-bottom:14px;"></div>
+              <div class="grid-2">
+                <div>
+                  <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Best (Cleanest) Water Bodies</h4>
+                  <div class="table-responsive">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Rank</th>
+                          <th>Water Body</th>
+                          <th>Source</th>
+                          <th>Potable %</th>
+                        </tr>
+                      </thead>
+                      <tbody id="districtBestWaterBodiesBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Dirty (Most Polluted) Water Bodies</h4>
+                  <div class="table-responsive">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Rank</th>
+                          <th>Water Body</th>
+                          <th>Source</th>
+                          <th>Potable %</th>
+                        </tr>
+                      </thead>
+                      <tbody id="districtDirtyWaterBodiesBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             3. WATER SAMPLE ANALYSIS TAB (INDIVIDUAL & BULK)
+             ========================================== -->
+        <section class="tab-pane" id="tab-sample-analysis">
+          <!-- Sub Navigation Tabs for Individual vs Bulk -->
+          <div style="display:flex; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:12px;">
+            <button class="btn btn-primary" id="btnModeIndividual" aria-label="Switch to individual sample testing mode">Individual Sample Testing</button>
+            <button class="btn btn-secondary" id="btnModeBulk" aria-label="Switch to bulk CSV batch screening mode">Bulk Batch Screening (CSV)</button>
+            <button class="btn btn-secondary" id="btnModeBrowse" aria-label="Switch to browse recorded samples mode">Browse Recorded Samples</button>
+          </div>
+
+          <!-- INDIVIDUAL SAMPLE TESTING PANEL -->
+          <div id="panelIndividualTest">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Individual Water Sample Chemical Input</h3>
+                  <p>Send 9 standard chemical parameters to the live Python ML inference engine</p>
+                </div>
+                <div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnFillDemoNormal" aria-label="Fill form with a normal potable water sample">Load Normal Sample</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnFillDemoAnomaly" aria-label="Fill form with an anomalous water sample">Load Anomaly Sample</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnFillDemoViolation" aria-label="Fill form with a standards-violation water sample">Load Violation Sample</button>
+                </div>
+              </div>
+
+              <form id="formSampleAnalysis">
+                <div class="grid-2" style="margin-bottom:16px;">
+                  <div class="form-group">
+                    <label>District Context</label>
+                    <select id="sampleDistrict" class="form-control" aria-label="Select district for this sample">
+                      <!-- Populated via JS -->
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Water Source Type</label>
+                    <select id="sampleSource" class="form-control" aria-label="Select water source type for this sample">
+                      <option value="Municipal_Tap">Municipal Tap</option>
+                      <option value="Borewell">Borewell</option>
+                      <option value="Lake">Lake</option>
+                      <option value="Reservoir">Reservoir</option>
+                      <option value="River_Krishna_Godavari">River (Krishna / Godavari)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>pH <span class="unit">(6.5 - 8.5)</span></label>
+                    <input type="number" step="0.01" class="form-control" id="in_pH" aria-label="pH value" value="7.25" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Hardness <span class="unit">(mg/L CaCO3)</span></label>
+                    <input type="number" step="0.1" class="form-control" id="in_Hardness_mgL" aria-label="Hardness in mg/L" value="180.0" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Total Dissolved Solids <span class="unit">(mg/L)</span></label>
+                    <input type="number" step="1" class="form-control" id="in_TDS_mgL" aria-label="Total Dissolved Solids in mg/L" value="12000" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Chloramines <span class="unit">(mg/L)</span></label>
+                    <input type="number" step="0.01" class="form-control" id="in_Chloramines_mgL" aria-label="Chloramines in mg/L" value="5.20" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Sulfate <span class="unit">(mg/L)</span></label>
+                    <input type="number" step="0.1" class="form-control" id="in_Sulfate_mgL" aria-label="Sulfate in mg/L" value="295.0" />
+                  </div>
+                  <div class="form-group">
+                    <label>Conductivity <span class="unit">(µS/cm)</span></label>
+                    <input type="number" step="0.1" class="form-control" id="in_Conductivity_uScm" aria-label="Conductivity in µS/cm" value="430.0" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Organic Carbon <span class="unit">(mg/L TOC)</span></label>
+                    <input type="number" step="0.01" class="form-control" id="in_Organic_Carbon_mgL" aria-label="Organic Carbon in mg/L" value="13.50" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Trihalomethanes <span class="unit">(µg/L)</span></label>
+                    <input type="number" step="0.1" class="form-control" id="in_Trihalomethanes_ugL" aria-label="Trihalomethanes in µg/L" value="62.5" />
+                  </div>
+                  <div class="form-group">
+                    <label>Turbidity <span class="unit">(NTU)</span></label>
+                    <input type="number" step="0.01" class="form-control" id="in_Turbidity_NTU" aria-label="Turbidity in NTU" value="3.40" required />
+                  </div>
+                </div>
+
+                <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
+                  <button type="submit" class="btn btn-primary" id="btnSubmitSample" aria-label="Submit water sample for AI analysis">
+                    <span>⚡</span> Execute Live ML Analysis
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Analysis Result Output Container -->
+            <div id="analysisResultCard" class="card" style="margin-top:24px;" hidden>
+              <div class="card-header">
+                <div>
+                  <h3 id="resSampleTitle">Sample Analysis Evaluation</h3>
+                  <p id="resSampleSub">Rule-based BIS IS 10500:2012 safety screening (primary) &amp; statistical context</p>
+                </div>
+                <div id="resBadgeStatus"></div>
+              </div>
+
+              <!-- PRIMARY RESULT: Rule-based BIS Safety Assessment -->
+              <div id="primarySafetyCard" class="card" style="background:#f8fafc; border-left:4px solid var(--teal-600); margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <h4 style="font-size:15px; font-weight:700; color:var(--navy-900); margin:0;">Primary Result: Rule-Based BIS IS 10500:2012 Safety Assessment</h4>
+                  <span id="valSafetyBadge" class="badge badge-neutral">Pending</span>
+                </div>
+                <p id="valSafetyReason" style="font-size:13.5px; color:var(--text-main); margin-bottom:12px;"></p>
+                <div class="kpi-grid" style="margin-bottom:12px;">
+                  <div class="kpi-card" id="cardResPriority">
+                    <span class="kpi-label">Investigation Priority</span>
+                    <span class="kpi-value" id="valResPriority">Routine</span>
+                    <span class="kpi-subtitle" id="subResPriority">No action required</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Confirmed Violations</span>
+                    <span class="kpi-value" id="valConfirmedCount">0</span>
+                    <span class="kpi-subtitle">Accredited lab &amp; limit exceeded</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Potential Concerns</span>
+                    <span class="kpi-value" id="valConcernsCount">0</span>
+                    <span class="kpi-subtitle">Unconfirmed or screening triggers</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Within Limits / Not Eval</span>
+                    <span class="kpi-value" id="valWithinCount">0</span>
+                    <span class="kpi-subtitle" id="subNotEvalCount">0 not evaluated</span>
+                  </div>
+                </div>
+                <div id="safetyParameterBreakdown" style="font-size:12.5px; color:var(--text-main);"></div>
+              </div>
+
+              <!-- SECONDARY PANEL: Statistical Context (Not a Safety Verdict) -->
+              <div id="statisticalContextPanel" class="card" style="background:#fffbeb; border:1px solid #fde68a; margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                  <h4 style="font-size:14.5px; font-weight:700; color:#92400e; margin:0;">Statistical Context (Not a Safety Verdict)</h4>
+                  <span class="badge badge-warn">Illustrative ML Layer Only</span>
+                </div>
+
+                <!-- Data Provenance Notice -->
+                <div id="dataProvenanceNotice" style="background:#ffffff; border:1px solid #fcd34d; border-radius:var(--radius-sm); padding:10px 12px; font-size:12px; color:#78350f; margin-bottom:14px;">
+                  <strong>Data Provenance Notice:</strong> The ML model's training dataset labels are not derived from BIS IS 10500:2012 standards, and physical consistency checks fail (TDS/conductivity median ratio is ~51.6 vs plausible 0.4–1.0; features are hard-clipped), indicating the dataset is likely synthetic or processed. Treat all ML outputs below as statistical context only.
+                </div>
+
+                <div class="kpi-grid" style="margin-bottom:16px;">
+                  <div class="kpi-card" id="cardResClassification">
+                    <span class="kpi-label">Dataset Label Prediction (ML)</span>
+                    <span class="kpi-value" id="valResPotability">–</span>
+                    <span class="kpi-subtitle" id="subResConfidence">Statistical context only</span>
+                  </div>
+                  <div class="kpi-card" id="cardResAnomaly">
+                    <span class="kpi-label">Statistical Anomaly (IF / LOF / Robust-Z)</span>
+                    <span class="kpi-value" id="valResAnomaly">Normal</span>
+                    <span class="kpi-subtitle" id="subResAnomalyScore">Percentile: –</span>
+                  </div>
+                  <div class="kpi-card" id="cardResModelPerf">
+                    <span class="kpi-label">Model Test Performance</span>
+                    <span class="kpi-value" id="valModelPerfAuc">–</span>
+                    <span class="kpi-subtitle" id="subModelPerfDetail">Loading from /api/model-info...</span>
+                  </div>
+                  <div class="kpi-card" id="cardResCluster">
+                    <span class="kpi-label">PCA Projection (Weak Clustering)</span>
+                    <span class="kpi-value" id="valResCluster">PC1 / PC2</span>
+                    <span class="kpi-subtitle" id="subResPCA">PC1: – | PC2: –</span>
+                  </div>
+                </div>
+
+                <!-- Explanation & Four-cell Matrix Block -->
+                <div class="grid-2">
+                  <div class="card" style="background:#f8fafc;">
+                    <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Model Comparison (Supervised vs Anomaly)</h4>
+                    <div id="matrixInsufficientBanner" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:var(--radius-sm); font-size:12px; margin-bottom:8px;"></div>
+                    <div class="matrix-container" id="sampleMatrixContainer">
+                      <div class="matrix-cell" id="cellNormalGood">
+                        <div class="matrix-cell-header">
+                          <h4>Normal + Good</h4>
+                          <span class="badge badge-good">Statistical</span>
+                        </div>
+                        <p>Typical chemical pattern consistent with dataset potable-labelled samples.</p>
+                      </div>
+                      <div class="matrix-cell" id="cellAnomalyGood">
+                        <div class="matrix-cell-header">
+                          <h4>Anomaly + Good</h4>
+                          <span class="badge badge-warn">Unusual Valid</span>
+                        </div>
+                        <p>Statistical outlier flagged by detectors, yet predicted potable in dataset terms. Candidate for false-alarm review.</p>
+                      </div>
+                      <div class="matrix-cell" id="cellNormalPoor">
+                        <div class="matrix-cell-header">
+                          <h4>Normal + Poor</h4>
+                          <span class="badge badge-poor">Common Pattern</span>
+                        </div>
+                        <p>Follows typical impaired-water pattern in the dataset.</p>
+                      </div>
+                      <div class="matrix-cell" id="cellAnomalyPoor">
+                        <div class="matrix-cell-header">
+                          <h4>Anomaly + Poor</h4>
+                          <span class="badge badge-critical">Outlier + Poor</span>
+                        </div>
+                        <p>Both statistically rare and predicted non-potable. Check sensor readings and BIS limits above.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card" style="background:#f8fafc;">
+                    <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Chemical Parameter Feature Attribution (SHAP)</h4>
+                    <div class="chart-container" style="height:260px;">
+                      <canvas id="chartSampleShap"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Feature 2: Step-by-Step Treatment Procedures for this Sample -->
+              <div style="margin-top:20px;">
+                <h4 style="font-size:15px; font-weight:600; color:var(--navy-900); margin-bottom:12px;">Evidence-Based Smart Treatment Recommendations &amp; Procedures</h4>
+                <div id="sampleTreatmentsList" style="display:flex; flex-direction:column; gap:14px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BULK BATCH SCREENING PANEL -->
+          <div id="panelBulkTest" hidden>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Bulk Water Quality Screening (CSV Upload)</h3>
+                  <p>Upload a CSV file containing multiple sample rows for batch classification, anomaly filtering, and report generation.</p>
+                </div>
+                <div>
+                  <button class="btn btn-secondary btn-sm" id="btnDownloadSampleCsv" aria-label="Download CSV template for batch upload">Download Template CSV</button>
+                </div>
+              </div>
+
+              <div style="padding:24px; border:2px dashed var(--border-subtle); border-radius:var(--radius-md); text-align:center; background:#f8fafc;">
+                <p style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Select or drag &amp; drop a <code>.csv</code> file containing water measurements</p>
+                <input type="file" id="inputCsvFile" accept=".csv" aria-label="Select CSV file for batch upload" style="display:none;" />
+                <button class="btn btn-primary" aria-label="Select CSV file for batch upload" onclick="document.getElementById('inputCsvFile').click();">
+                  <span>📁</span> Browse CSV File
+                </button>
+                <span id="labelSelectedFileName" style="margin-left:12px; font-size:13px; color:var(--text-muted);">No file selected</span>
+              </div>
+
+              <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                <button class="btn btn-teal" id="btnExecuteBatch" aria-label="Execute batch water quality screening" disabled>
+                  <span>⚡</span> Process Batch Analysis
+                </button>
+              </div>
+
+              <!-- Batch Results Container -->
+              <div id="batchResultsContainer" style="margin-top:24px;" hidden>
+                <div class="kpi-grid" style="margin-bottom:16px;">
+                  <div class="kpi-card">
+                    <span class="kpi-label">Processed Samples</span>
+                    <span class="kpi-value" id="batchKpiTotal">0</span>
+                  </div>
+                  <div class="kpi-card kpi-good">
+                    <span class="kpi-label">Potable Predicted</span>
+                    <span class="kpi-value" id="batchKpiPotable">0</span>
+                  </div>
+                  <div class="kpi-card kpi-warn">
+                    <span class="kpi-label">Anomalies Flagged</span>
+                    <span class="kpi-value" id="batchKpiAnomalies">0</span>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table" id="tableBatchResults">
+                    <thead>
+                      <tr>
+                        <th>Sample ID</th>
+                        <th>Classification</th>
+                        <th>Anomaly</th>
+                        <th>Cluster</th>
+                        <th>Safety Status</th>
+                        <th>Priority</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BROWSE SAMPLES PANEL -->
+          <div id="panelBrowseSamples" hidden>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Dataset Water Quality Samples</h3>
+                  <p>Browse recorded chemical samples from state sensor networks and field sampling</p>
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <input type="text" id="searchSampleInput" class="form-control" aria-label="Search samples by ID" placeholder="Search Sample ID..." style="width:200px;" />
+                  <button class="btn btn-secondary btn-sm" id="btnFilterSamples" aria-label="Apply sample search filter">Search</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table" id="tableBrowseSamples">
+                  <thead>
+                    <tr>
+                      <th>Sample ID</th>
+                      <th>District</th>
+                      <th>Source</th>
+                      <th>Date</th>
+                      <th>pH</th>
+                      <th>Hardness</th>
+                      <th>TDS</th>
+                      <th>Turbidity</th>
+                      <th>Ground Truth</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             FEATURE 2: TREATMENT PROCEDURE ENGINE
+             ========================================== -->
+        <section class="tab-pane" id="tab-treatment-engine">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Intelligent Water Treatment Procedure Engine</h3>
+                <p>Structured, evidence-based engineering protocols covering chemical mechanisms, step-by-step processes, post-treatment verification, and environmental considerations.</p>
+              </div>
+            </div>
+
+            <div id="treatmentKnowledgeList" style="display:flex; flex-direction:column; gap:20px;"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             4. ML INTELLIGENCE LABORATORY
+             ========================================== -->
+        <section class="tab-pane" id="tab-ml-lab">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Machine Learning System Architecture &amp; Benchmark Metrics</h3>
+                <p>Reproduces the dataset's documented Potability label — illustrative statistical context, NOT a regulatory safety classifier</p>
+              </div>
+            </div>
+            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:10px 14px; font-size:12.5px; color:#78350f; margin-bottom:16px;">
+              <strong>Dataset &amp; Standard Caveat:</strong> The <code>Potability</code> label is <strong>not</strong> derived from BIS IS 10500:2012 standards (98.7% of "potable" training rows exceed the BIS TDS permissible limit), and the dataset fails physical consistency checks (TDS/conductivity median ratio is 51.6 vs plausible 0.4–1.0). The classifier reproduces the dataset's documented label only.
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-teal">
+                <span class="kpi-label">Selected Classifier</span>
+                <span class="kpi-value" id="mlLabSelected" style="font-size:22px;">–</span>
+                <span class="kpi-subtitle" id="mlLabAucSub">Loading from /api/model-info...</span>
+              </div>
+              <div class="kpi-card kpi-good">
+                <span class="kpi-label">Test Metrics (Threshold 0.5)</span>
+                <span class="kpi-value" id="mlLabPrecRecall">–</span>
+                <span class="kpi-subtitle">Precision prioritized over recall at 0.5</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Test Accuracy vs Baseline</span>
+                <span class="kpi-value" id="mlLabAcc">–</span>
+                <span class="kpi-subtitle" id="mlLabBaseline">Loading baseline...</span>
+              </div>
+              <div class="kpi-card kpi-warn">
+                <span class="kpi-label">Grouped &amp; Temporal Splits</span>
+                <span class="kpi-value" id="mlLabSplitsAuc" style="font-size:18px;">–</span>
+                <span class="kpi-subtitle" id="mlLabSplitsDetail">District GroupKFold &amp; 80/20 Temporal</span>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:20px;">
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:12px;">Supervised Test Confusion Matrix (at 0.5)</h4>
+                <div class="table-responsive">
+                  <table class="data-table" style="text-align:center;">
+                    <thead>
+                      <tr>
+                        <th>Actual / Predicted</th>
+                        <th>Predicted Not Potable (0)</th>
+                        <th>Predicted Potable (1)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mlLabConfusionBody">
+                      <tr><td colspan="3">Loading confusion matrix from /api/model-info...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:10px;">
+                  Fixed threshold at 0.5 prioritizes precision over recall, reducing false-potable predictions.
+                </p>
+              </div>
+
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:12px;">Candidate Model Selection Validation</h4>
+                <div class="chart-container" style="height:220px;">
+                  <canvas id="chartModelComparison"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation Splits + Dataset-Wide 4-Cell Matrix -->
+            <div class="grid-2" style="margin-top:20px;">
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Evaluation Across Split Strategies</h4>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>Split Strategy</th><th>ROC-AUC</th><th>PR-AUC</th><th>Recall @ 0.5</th></tr>
+                    </thead>
+                    <tbody id="mlLabSplitTableBody">
+                      <tr><td colspan="4">Loading from metadata...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Dataset-Wide Four-Cell Matrix Summary (Analyzed Samples)</h4>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th>Matrix Cell</th><th>Count</th><th>Interpretation</th></tr>
+                    </thead>
+                    <tbody id="mlLabMatrixSummaryBody">
+                      <tr><td colspan="3">Loading dataset matrix counts...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Global SHAP vs Permutation Importance -->
+            <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Influential Parameters: Global SHAP vs Permutation Importance</h4>
+              <p style="font-size:12.5px; color:var(--text-main); margin-bottom:10px;">
+                <strong>Method Disagreement Note:</strong> Global mean |SHAP| measures how much each feature shifts model log-odds across samples, while permutation importance measures validation ROC-AUC drop when a feature is shuffled. They disagree on some features (e.g., <code>Organic_Carbon_mgL</code>, <code>Conductivity_uScm</code>, and <code>Hardness_mgL</code> can have near-zero or negative permutation importance despite non-zero SHAP values because tree splits can use correlated or noisy interactions that do not improve out-of-sample AUC).
+              </p>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Parameter</th><th>Mean |SHAP| (Val)</th><th>Permutation Importance (Val ROC-AUC)</th></tr>
+                  </thead>
+                  <tbody id="mlLabImportanceBody">
+                    <tr><td colspan="3">Loading feature importances...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             5. PCA ANALYSIS TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-pca">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Principal Component Analysis (PCA)</h3>
+                <p>Dimensionality reduction, chemical variance breakdown, and 2D projection</p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Explained Variance Ratio per Component</h4>
+                <div class="chart-container" style="height:280px;">
+                  <canvas id="chartPcaVariance"></canvas>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+                  Variance is distributed evenly (~11.5% per PC), demonstrating chemical independence across water parameters.
+                </p>
+              </div>
+
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">2D Principal Component Space (PC1 vs PC2)</h4>
+                <div class="chart-container" style="height:280px;">
+                  <canvas id="chartPcaScatter"></canvas>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+                  Hotelling T² 99% ellipse demarcates the multivariate boundary; points outside are multivariate outliers.
+                </p>
+              </div>
+            </div>
+
+            <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Principal Component Loadings (PC1 – PC3)</h4>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Parameter</th><th>PC1 Loading</th><th>PC2 Loading</th><th>PC3 Loading</th></tr>
+                  </thead>
+                  <tbody id="tablePcaLoadingsBody">
+                    <tr><td colspan="4">Loading PCA loadings...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             6. CLUSTER ANALYSIS TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-clustering">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Unsupervised Cluster Analysis (K-Means)</h3>
+                <p>Exploratory groupings across multi-parameter space</p>
+              </div>
+              <span class="badge badge-warn">Quality: Weak</span>
+            </div>
+            <div id="clusterQualityCaveatBanner" style="background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:10px 14px; font-size:12.5px; color:#78350f; margin-bottom:16px;">
+              <strong>Clustering Caveat (Quality: Weak):</strong> Loading cluster diagnostics...
+            </div>
+            <div class="kpi-grid" style="margin-bottom:16px;">
+              <div class="kpi-card">
+                <span class="kpi-label">Selected k &amp; Test Silhouette</span>
+                <span class="kpi-value" id="valClusterSil">–</span>
+                <span class="kpi-subtitle">Range [-1, 1]; &lt; 0.25 indicates weak structure</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Seed Stability (ARI)</span>
+                <span class="kpi-value" id="valClusterStab">–</span>
+                <span class="kpi-subtitle">&lt; 0.50 indicates unstable partitions</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Agreement vs Potability (ARI / NMI)</span>
+                <span class="kpi-value" id="valClusterPot">–</span>
+                <span class="kpi-subtitle">No relationship to dataset potability</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Cluster Partition Distribution</h4>
+                <div class="chart-container" style="height:280px;">
+                  <canvas id="chartClusterDist"></canvas>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Cluster Centroid Characteristics</h4>
+                <div class="table-responsive">
+                  <table class="data-table" id="tableClusterProfiles">
+                    <thead>
+                      <tr>
+                        <th>Metric / Feature</th>
+                        <th>Cluster 0 (Moderate Salinity)</th>
+                        <th>Cluster 1 (High Mineral / Saline)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Share of Samples</td><td>~48.5%</td><td>~51.5%</td></tr>
+                      <tr><td>Potability Rate</td><td>~26.1%</td><td>~23.6%</td></tr>
+                      <tr><td>Mean pH</td><td>7.08</td><td>7.14</td></tr>
+                      <tr><td>Mean Hardness (mg/L)</td><td>194.2</td><td>198.8</td></tr>
+                      <tr><td>Mean TDS (mg/L)</td><td>21,400</td><td>22,650</td></tr>
+                      <tr><td>Mean Turbidity (NTU)</td><td>3.95</td><td>4.05</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:20px;">
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">K Selection (Silhouette per k=2..8)</h4>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>k</th><th>Silhouette Score</th></tr></thead>
+                    <tbody id="tableClusterKBody"><tr><td colspan="2">Loading...</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             7. ANOMALY DETECTION TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-anomaly">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Unsupervised Anomaly Detection &amp; False Alarm Audit</h3>
+                <p>Isolation Forest + Local Outlier Factor (LOF) + Robust Z-Score statistical scoring</p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Distinguishing Anomalies vs Violations</h4>
+                <p style="font-size:13px; color:var(--text-main); margin-bottom:12px;">
+                  <strong>Scientific Principle:</strong> A statistical anomaly is a measurement combination rare relative to the training dataset. It is <em>not automatically hazardous or non-potable</em>.
+                </p>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Classification</th>
+                        <th>Regulatory Limit Exceeded?</th>
+                        <th>System Designation</th>
+                        <th>Action Required</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Statistical Anomaly</td>
+                        <td>No (Within limits)</td>
+                        <td><span class="badge badge-warn">Unusual Valid</span></td>
+                        <td>False Alarm review; verify sensor calibration</td>
+                      </tr>
+                      <tr>
+                        <td>Typical Sample</td>
+                        <td>Yes (Exceeds BIS limit)</td>
+                        <td><span class="badge badge-poor">Confirmed Violation</span></td>
+                        <td>Water treatment implementation</td>
+                      </tr>
+                      <tr>
+                        <td>Statistical Anomaly</td>
+                        <td>Yes (Exceeds BIS limit)</td>
+                        <td><span class="badge badge-critical">Severe Hazard</span></td>
+                        <td>Immediate investigation &amp; source isolation</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Detector Agreement &amp; Test Flag Rates</h4>
+                <div class="chart-container" style="height:220px;">
+                  <canvas id="chartAnomalyAgreement"></canvas>
+                </div>
+                <div id="anomalyFlagRatesBox" style="margin-top:10px; font-size:12.5px; color:var(--text-main);"></div>
+              </div>
+            </div>
+
+            <!-- Synthetic-Injection Sanity Check -->
+            <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:6px;">Synthetic-Injection Recall Sanity Check</h4>
+              <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+                <strong>Sanity Check Only:</strong> The dataset has no ground-truth anomaly labels. Real anomaly accuracy cannot be measured; this table shows recall on synthetic single-feature shifts (3, 5, and 8 SD).
+              </p>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Shift Magnitude</th><th>Isolation Forest Recall</th><th>LOF Recall</th><th>Robust Z-Score Recall</th><th>Combined (Any Three)</th></tr>
+                  </thead>
+                  <tbody id="tableAnomalyInjectionBody">
+                    <tr><td colspan="5">Loading synthetic-injection metrics...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- False-Alarm Investigation (Explicit Deliverable) -->
+            <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin:0;">False-Alarm Investigation (Full Dataset vs BIS IS 10500:2012)</h4>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div class="btn-group" role="group" aria-label="False-alarm validity view selector">
+                    <button type="button" class="btn btn-sm btn-primary fa-view-btn" data-fa-view="adjusted">Adjusted</button>
+                    <button type="button" class="btn btn-sm btn-secondary fa-view-btn" data-fa-view="permissible">Permissible</button>
+                    <button type="button" class="btn btn-sm btn-secondary fa-view-btn" data-fa-view="strict">Strict</button>
+                  </div>
+                  <span id="faScoredSource" class="badge badge-neutral">Computing...</span>
+                </div>
+              </div>
+              <div id="faViewDefinition" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;"></div>
+              <div id="faHeadlineSummary" style="font-size:13px; font-weight:600; color:var(--navy-900); margin-bottom:8px;"></div>
+              <div id="faSystemicCaveat" style="background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:8px 12px; font-size:12px; color:#78350f; margin-bottom:12px;">
+                Loading systemic exceedance caveat...
+              </div>
+              <div class="kpi-grid" style="margin-bottom:14px;">
+                <div class="kpi-card kpi-warn">
+                  <span class="kpi-label">Unusual but Valid (No Exceedance in View)</span>
+                  <span class="kpi-value" id="faUnusualValidCount">–</span>
+                  <span class="kpi-subtitle" id="faUnusualValidSub">Anomaly flagged, 0 limits exceeded</span>
+                </div>
+                <div class="kpi-card kpi-bad">
+                  <span class="kpi-label">Anomaly + Exceedance in View</span>
+                  <span class="kpi-value" id="faViolationCount">–</span>
+                  <span class="kpi-subtitle">Rule-based concern or violation</span>
+                </div>
+                <div class="kpi-card kpi-teal">
+                  <span class="kpi-label">Top Driving Parameters (Unusual Valid)</span>
+                  <span class="kpi-value" id="faTopDriver" style="font-size:16px;">–</span>
+                  <span class="kpi-subtitle" id="faTopDriversList">Most frequent highest-|z| drivers</span>
+                </div>
+              </div>
+              <div id="faMatrixCountsLine" style="font-size:12px; color:var(--text-main); margin-bottom:10px;"></div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Sample Code</th><th>District / Source</th><th>Safety Status</th><th>Dataset Label</th><th>Driving Parameter (|z|)</th></tr>
+                  </thead>
+                  <tbody id="tableFalseAlarmExamplesBody">
+                    <tr><td colspan="5">Loading false-alarm investigation examples...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             8. CHEMICAL PARAMETER ANALYSIS TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-chemical-params">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Chemical Parameter Explainability &amp; Importance</h3>
+                <p>TreeExplainer global SHAP values vs regulatory compliance limits</p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Global Model Feature Importance (Mean |SHAP|)</h4>
+                <div class="chart-container" style="height:320px;">
+                  <canvas id="chartGlobalShap"></canvas>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Regulatory Standard Limits (BIS IS 10500:2012)</h4>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>Acceptable</th>
+                        <th>Permissible (No Alt)</th>
+                        <th>Unit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>pH</td><td>6.5 - 8.5</td><td>No relaxation</td><td>-</td></tr>
+                      <tr><td>Hardness</td><td>200</td><td>600</td><td>mg/L</td></tr>
+                      <tr><td>Total Dissolved Solids</td><td>500</td><td>2000</td><td>mg/L</td></tr>
+                      <tr><td>Chloramines</td><td>4.0</td><td>4.0</td><td>mg/L</td></tr>
+                      <tr><td>Sulfate</td><td>200</td><td>400</td><td>mg/L</td></tr>
+                      <tr><td>Turbidity</td><td>1.0</td><td>5.0</td><td>NTU</td></tr>
+                      <tr><td>Trihalomethanes</td><td>-</td><td>80 (Screening)</td><td>µg/L</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PART 3: WATER BODY LEADERBOARD TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-leaderboard">
+          <!-- Summary KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-teal">
+              <span class="kpi-label">Monitored Restoration Stations</span>
+              <span class="kpi-value" id="lbKpiTotal">12</span>
+              <span class="kpi-subtitle">Across Telangana Districts</span>
+            </div>
+            <div class="kpi-card kpi-good">
+              <span class="kpi-label">Converging / Improving</span>
+              <span class="kpi-value" id="lbKpiImproving">8</span>
+              <span class="kpi-subtitle">Positive Water Quality Trajectory</span>
+            </div>
+            <div class="kpi-card kpi-bad">
+              <span class="kpi-label">Deteriorating Locations</span>
+              <span class="kpi-value" id="lbKpiDeteriorating">3</span>
+              <span class="kpi-subtitle">Parameter Divergence Observed</span>
+            </div>
+            <div class="kpi-card kpi-warn">
+              <span class="kpi-label">Urgent Attention Required</span>
+              <span class="kpi-value" id="lbKpiUrgent">4</span>
+              <span class="kpi-subtitle">Unresolved Alerts / High Stress</span>
+            </div>
+          </div>
+
+          <!-- Sub-Tabs Navigation for Leaderboard -->
+          <div class="sub-tabs-bar">
+            <button class="sub-tab-btn active" data-subtab="top-improved" id="subtabTopImproved" aria-label="Show top improved water bodies">
+              <span>🏆</span> Top 10 Most Improved
+            </button>
+            <button class="sub-tab-btn" data-subtab="deteriorating" id="subtabDeteriorating" aria-label="Show deteriorating water bodies">
+              <span>⚠️</span> Top 10 Deteriorating
+            </button>
+            <button class="sub-tab-btn" data-subtab="active-restoration" id="subtabActive" aria-label="Show water bodies under active restoration">
+              <span>⚡</span> Active Restoration Sites
+            </button>
+            <button class="sub-tab-btn" data-subtab="highest-progress" id="subtabProgress" aria-label="Show water bodies with highest restoration progress">
+              <span>📈</span> Highest Restoration Progress
+            </button>
+            <button class="sub-tab-btn" data-subtab="urgent-attention" id="subtabUrgent" aria-label="Show water bodies requiring urgent attention">
+              <span>🚨</span> Urgent Attention Required
+            </button>
+          </div>
+
+          <!-- Leaderboard Table Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 id="leaderboardTitle">Top 10 Most Improved Water Bodies</h3>
+                <p id="leaderboardDesc">Ranked by scientific convergence score towards BIS IS 10500:2012 permissible targets.</p>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <input type="text" id="leaderboardSearch" class="form-control" aria-label="Search leaderboard by station or district" placeholder="Search station or district..." style="width:240px;">
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="tableLeaderboard">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Station / Location Name</th>
+                    <th>District &amp; Source</th>
+                    <th>Restoration Status</th>
+                    <th>Improvement Score</th>
+                    <th>Key Progress (Baseline &rarr; Latest)</th>
+                    <th>Milestones</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PART 5: CLEANING IN PROGRESS DASHBOARD TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-cleaning">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h3>Cleaning In Progress Monitoring Dashboard</h3>
+                <p>Real-time oversight of active environmental remediation initiatives, treatment schedules, and compliance targets.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnRegisterNewFromCleaning" aria-label="Register a new restoration project">
+                <span>+</span> Launch Restoration Initiative
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Cleaning Projects Grid -->
+          <div class="grid-3" id="cleaningProjectsGrid" style="margin-bottom:24px;"></div>
+
+          <!-- Active Projects Detailed Table -->
+          <div class="card" style="margin-bottom:24px;">
+            <div class="card-header">
+              <div>
+                <h4>Active Restoration Pipeline</h4>
+                <p>All active projects with workflow state, lead agency, next audit dates, and management actions.</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="tableCleaningProjects">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Water Body Station</th>
+                    <th>District</th>
+                    <th>Workflow Status</th>
+                    <th>Progress</th>
+                    <th>Next Audit Date</th>
+                    <th>Lead Agency</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PART 4: DAY-BY-DAY IMPROVEMENT TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-daily-progress">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h3>Day-by-Day Water Quality Improvement Tracking</h3>
+                <p>Chronological multi-milestone evolution analysis (Day 1 &rarr; Day 5+) showing parameter trends, target thresholds, and deltas.</p>
+              </div>
+              <div style="display:flex; gap:12px; align-items:center;">
+                <label style="font-size:13px; font-weight:600; color:var(--navy-900);">Select Project:</label>
+                <select id="dailyProjectSelect" class="form-control" aria-label="Select restoration project" style="width:320px;"></select>
+              </div>
+            </div>
+
+            <!-- Project Banner Summary -->
+            <div id="dailyProjectBanner" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; background:#f8fafc; padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-light); margin-top:14px;">
+              <div>
+                <span class="kpi-label">Station Name</span>
+                <strong id="dpBannerName" style="font-size:14px; color:var(--navy-900);">–</strong>
+              </div>
+              <div>
+                <span class="kpi-label">Project Code &amp; Status</span>
+                <span id="dpBannerStatus" class="badge badge-teal">–</span>
+              </div>
+              <div>
+                <span class="kpi-label">Treatment Approach</span>
+                <strong id="dpBannerApproach" style="font-size:13px; color:var(--navy-900);">–</strong>
+              </div>
+              <div>
+                <span class="kpi-label">Overall Progress</span>
+                <strong id="dpBannerProgress" style="font-size:16px; color:var(--teal-600);">–</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chronological Milestone Day-by-Day Cards -->
+          <div style="margin-bottom:24px;">
+            <h4 style="font-size:15px; font-weight:700; color:var(--navy-900); margin-bottom:12px;">Chronological Milestones Evolution</h4>
+            <div class="daily-milestone-grid" id="dailyMilestonesGrid"></div>
+          </div>
+
+          <!-- Parameter Trend Chart vs Permissible Limits -->
+          <div class="card" style="margin-bottom:24px;">
+            <div class="card-header">
+              <div>
+                <h4>Parameter Evolution Over Time vs BIS Permissible Limit</h4>
+                <p>Tracks chemical recovery trajectory across chronological monitoring dates.</p>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <label style="font-size:13px; font-weight:600; color:var(--navy-900);">Parameter:</label>
+                <select id="dailyParamSelect" class="form-control" aria-label="Select water quality parameter for trend view" style="width:200px;">
+                  <option value="pH">pH</option>
+                  <option value="Turbidity_NTU" selected>Turbidity (NTU)</option>
+                  <option value="TDS_mgL">Total Dissolved Solids (mg/L)</option>
+                  <option value="Chloramines_mgL">Chloramines (mg/L)</option>
+                  <option value="Sulfate_mgL">Sulfate (mg/L)</option>
+                  <option value="Conductivity_uScm">Conductivity (&micro;S/cm)</option>
+                  <option value="Organic_Carbon_mgL">Organic Carbon (mg/L)</option>
+                  <option value="Trihalomethanes_ugL">Trihalomethanes (&micro;g/L)</option>
+                  <option value="Hardness_mgL">Hardness (mg/L)</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-container" style="height:320px;">
+              <canvas id="chartDailyTrend"></canvas>
+            </div>
+          </div>
+
+          <!-- Day-by-Day Detailed Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4>Complete Milestone Chemical Log &amp; Baseline Delta</h4>
+                <p>Comprehensive audit of all 9 chemical parameters across recorded restoration days.</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="tableDailyMilestones">
+                <thead>
+                  <tr>
+                    <th>Day / Date</th>
+                    <th>Milestone Name</th>
+                    <th>pH</th>
+                    <th>Turbidity</th>
+                    <th>TDS</th>
+                    <th>Chloramines</th>
+                    <th>Sulfate</th>
+                    <th>TOC</th>
+                    <th>THM</th>
+                    <th>Safety / Context</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             FEATURES 3 & 5: SMART RESTORATION TRACKING
+             ========================================== -->
+        <section class="tab-pane" id="tab-restoration">
+          <!-- Active Restoration Projects & Register New -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Smart Water Restoration Intelligence</h3>
+                <p>Register, track chemical parameter evolution across all 9 parameters, and evaluate restoration efficacy over time.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnRegisterRestoration" aria-label="Open register new restoration project form">
+                <span>+</span> Register Restoration Project
+              </button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="tableRestorationProjects">
+                <thead>
+                  <tr>
+                    <th>Project Code</th>
+                    <th>Monitoring Station / Location</th>
+                    <th>District</th>
+                    <th>Treatment Approach</th>
+                    <th>Start Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Active Project Detail View (Shows when a project is selected) -->
+          <div class="card" id="cardProjectDetailView">
+            <div class="card-header">
+              <div>
+                <h3 id="viewProjTitle">Hussain Sagar Lake East Basin (REST-TS-HYD-001)</h3>
+                <p id="viewProjApproach">Diffused Aeration, Bio-remediation &amp; Floating Wetlands</p>
+              </div>
+              <div>
+                <button class="btn btn-teal btn-sm" id="btnAddRestoMeasurement" aria-label="Add a monitoring measurement to this restoration project">
+                  <span>+</span> Upload Monitoring Reading
+                </button>
+              </div>
+            </div>
+
+            <!-- Feature 5: Comprehensive Restoration Effectiveness Assessment -->
+            <div class="card" style="margin-bottom:20px; border-left: 4px solid var(--teal-600); background:#fcfdfd;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4 style="font-size:16px; font-weight:700; color:var(--navy-900);">Restoration Effectiveness Evaluation</h4>
+                <span class="badge" id="restoAssessmentBadge" style="font-size:13px; padding:6px 12px;">–</span>
+              </div>
+              <p id="restoAssessmentSummary" style="font-size:13.5px; color:var(--text-main); margin-top:6px;">–</p>
+              <div class="grid-3" style="margin-top:14px;">
+                <div style="background:#ffffff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+                  <span class="kpi-label">Within Target Limits</span>
+                  <strong id="restoWithinCount" style="font-size:20px; color:var(--emerald-600);">0 / 9</strong>
+                </div>
+                <div style="background:#ffffff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+                  <span class="kpi-label">Parameters Improving</span>
+                  <strong id="restoImprovingCount" style="font-size:20px; color:var(--teal-600);">0</strong>
+                </div>
+                <div style="background:#ffffff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+                  <span class="kpi-label">Parameters Deteriorating</span>
+                  <strong id="restoDeterioratingCount" style="font-size:20px; color:var(--rose-600);">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feature 3: Complete 9-Parameter Restoration Tracking Table -->
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-header">
+                <div>
+                  <h4>Parameter-Wise Tracking Across Restoration Milestones</h4>
+                  <p>Evaluates every measurement against acceptable intervals rather than assuming monotonic changes.</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table" id="tableParamTracking">
+                  <thead>
+                    <tr>
+                      <th>Chemical Parameter</th>
+                      <th>Baseline (T0)</th>
+                      <th>Previous Value</th>
+                      <th>Latest Value</th>
+                      <th>Target Standard Range</th>
+                      <th>Trajectory Status</th>
+                      <th>Compliance</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Before vs After Comparison Row -->
+            <div class="grid-2">
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Baseline vs Latest Chemical Concentrations</h4>
+                <div class="chart-container" style="height:280px;">
+                  <canvas id="chartRestoParamComparison"></canvas>
+                </div>
+              </div>
+
+              <div class="card" style="background:#f8fafc;">
+                <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Turbidity &amp; pH Recovery Progress</h4>
+                <div class="chart-container" style="height:280px;">
+                  <canvas id="chartRestoTimeline"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Milestone Progress Timeline -->
+            <div style="margin-top:20px;">
+              <h4 style="font-size:15px; color:var(--navy-900); margin-bottom:12px;">Monitoring History &amp; Milestone Log</h4>
+              <div class="timeline" id="projectTimeline"></div>
+            </div>
+
+            <!-- Treatment & Cleaning Activities Log (Part 8) -->
+            <div style="margin-top:28px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <div>
+                  <h4 style="font-size:15px; color:var(--navy-900); font-weight:700;">Intervention &amp; Cleaning Activity Log</h4>
+                  <p style="font-size:12.5px; color:var(--text-muted);">Documented field engineering interventions, jar tests, and maintenance operations.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnOpenLogActivityModal" aria-label="Log a restoration intervention activity">
+                  <span>+</span> Log Field Intervention
+                </button>
+              </div>
+              <div class="activity-feed" id="projectActivitiesList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             10. HISTORICAL ANALYSIS TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-history">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Historical Water Quality Intelligence</h3>
+                <p>Audit multi-year trends, repeated anomalies, and distinct water source deterioration</p>
+              </div>
+              <select id="selectHistoryDistrict" class="form-control" aria-label="Filter historical trends by district" style="width:200px;">
+                <option value="Hyderabad">Hyderabad</option>
+              </select>
+            </div>
+
+            <div class="chart-container" style="height:360px;">
+              <canvas id="chartHistoricalDeep"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             FEATURE 4: INVESTIGATION & ADAPTIVE ALERTS TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-alerts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Automated Deterioration &amp; Adaptive Restoration Alerts</h3>
+                <p>Triggered whenever chemical parameters deteriorate away from acceptable limits, prompting engineering review and alternative procedures.</p>
+              </div>
+            </div>
+
+            <div id="alertsList" style="display:flex; flex-direction:column; gap:16px;"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             12. ANALYTICAL REPORTS TAB
+             ========================================== -->
+        <section class="tab-pane" id="tab-reports">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Consolidated Environmental &amp; Restoration Intelligence Report</h3>
+                <p>Exportable scientific assessment suitable for stakeholders, engineers, and academic demonstrations</p>
+              </div>
+              <button class="btn btn-primary" aria-label="Print or export analytical report as PDF" onclick="window.print();">
+                <span>🖨️</span> Print / Save as PDF
+              </button>
+            </div>
+
+            <div id="reportContent" style="padding:20px; line-height:1.6; background:#ffffff; border-radius:var(--radius-md);">
+              <h2 style="font-size:22px; color:var(--navy-900); margin-bottom:6px;">Water Quality Intelligence &amp; Restoration Audit Report</h2>
+              <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">
+                State of Telangana &middot; Environmental Information Grid &middot; Bureau of Indian Standards (IS 10500:2012)
+              </p>
+
+              <div class="grid-3" style="margin-bottom:24px;">
+                <div class="card" style="background:#f8fafc;">
+                  <span class="kpi-label">Total Recorded Samples</span>
+                  <span class="kpi-value" id="reportKpiTotal" style="font-size:24px;">38,500</span>
+                </div>
+                <div class="card" style="background:#f8fafc;">
+                  <span class="kpi-label">Potability Compliance</span>
+                  <span class="kpi-value" id="reportKpiCompliance" style="font-size:24px; color:var(--teal-600);">24.8%</span>
+                </div>
+                <div class="card" style="background:#f8fafc;">
+                  <span class="kpi-label">Active Restorations</span>
+                  <span class="kpi-value" id="reportKpiRestorations" style="font-size:24px; color:var(--emerald-600);">15 Active</span>
+                </div>
+              </div>
+
+              <h3 style="font-size:16px; margin-bottom:12px; color:var(--navy-900);">Active Restoration Projects Grid</h3>
+              <div class="table-responsive" style="margin-bottom:20px;">
+                <table class="data-table" id="reportProjectsTable">
+                  <thead>
+                    <tr>
+                      <th>Project Code</th>
+                      <th>Water Body / Station</th>
+                      <th>Progress</th>
+                      <th>Restoration Status</th>
+                      <th>Intervention Technique</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <h3 style="font-size:16px; margin-bottom:12px; color:var(--navy-900);">Executive Summary</h3>
+              <p style="font-size:13.5px; color:var(--text-main); margin-bottom:16px;">
+                Across 33 districts and 5 distinct water source categories, screening integrates a HistGradientBoosting supervised classifier with three unsupervised anomaly detectors (Isolation Forest, Local Outlier Factor, and Robust Z-Score). Regulatory evaluation enforces BIS IS 10500:2012 permissible limits without conflating statistical anomalies with confirmed health violations.
+              </p>
+
+              <h3 style="font-size:16px; margin-bottom:12px; color:var(--navy-900);">Active Restoration Progress</h3>
+              <p style="font-size:13.5px; color:var(--text-main); margin-bottom:16px;">
+                Project REST-TS-HYD-001 (Hussain Sagar Lake East Basin) demonstrates consistent chemical parameter recovery under diffused micro-bubble aeration and floating wetlands. Turbidity has decreased from a baseline of 8.65 NTU to 3.8 NTU (below the 5.0 NTU limit), and pH has stabilized to 7.65.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: REGISTER RESTORATION PROJECT -->
+  <div class="modal-overlay" id="modalRegisterProject" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Register Monitoring Location Restoration Project</h3>
+        <button class="close-btn" aria-label="Close register project modal" onclick="document.getElementById('modalRegisterProject').style.display='none';">&times;</button>
+      </div>
+      <form id="formRegisterRestoration">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Monitoring Station / Location (Aggregated District Point)</label>
+            <select class="form-control" id="regWaterBodySelect" aria-label="Select water body for restoration project" required></select>
+          </div>
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" class="form-control" id="regStartDate" aria-label="Restoration project start date" required value="2024-03-01" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Treatment Approach / Technology</label>
+          <input type="text" class="form-control" id="regTreatment" aria-label="Treatment approach or technology"  required placeholder="e.g. Diffused Micro-bubble Aeration & Bio-floating Islands" />
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Baseline Chemical Parameters</label>
+          <div class="form-grid">
+            <input type="number" step="0.01" class="form-control" id="reg_pH" aria-label="Baseline pH value" placeholder="pH (e.g. 8.9)" required />
+            <input type="number" step="0.1" class="form-control" id="reg_Turbidity" aria-label="Baseline Turbidity in NTU" placeholder="Turbidity (NTU)" required />
+            <input type="number" step="0.1" class="form-control" id="reg_Hardness" aria-label="Baseline Hardness in mg/L" placeholder="Hardness (mg/L)" required />
+            <input type="number" step="1" class="form-control" id="reg_TDS" aria-label="Baseline TDS in mg/L" placeholder="TDS (mg/L)" required />
+            <input type="number" step="0.01" class="form-control" id="reg_Chloramines" aria-label="Baseline Chloramines in mg/L" placeholder="Chloramines (mg/L)" value="7.0" required />
+            <input type="number" step="0.1" class="form-control" id="reg_Sulfate" aria-label="Baseline Sulfate in mg/L" placeholder="Sulfate (mg/L)" value="330" required />
+            <input type="number" step="0.1" class="form-control" id="reg_Conductivity" aria-label="Baseline Conductivity in µS/cm" placeholder="Conductivity (µS/cm)" value="450" required />
+            <input type="number" step="0.01" class="form-control" id="reg_Organic_Carbon" aria-label="Baseline Organic Carbon in mg/L" placeholder="Organic Carbon (mg/L)" value="18" required />
+            <input type="number" step="0.1" class="form-control" id="reg_Trihalomethanes" aria-label="Baseline Trihalomethanes in µg/L" placeholder="Trihalomethanes (µg/L)" value="75" required />
+          </div>
+        </div>
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close register project form" onclick="document.getElementById('modalRegisterProject').style.display='none';">Cancel</button>
+          <button type="submit" class="btn btn-primary" aria-label="Save new restoration project">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD RESTORATION MEASUREMENT -->
+  <div class="modal-overlay" id="modalAddMeasurement" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Upload Restoration Monitoring Reading</h3>
+        <button class="close-btn" aria-label="Close add measurement modal" onclick="document.getElementById('modalAddMeasurement').style.display='none';">&times;</button>
+      </div>
+      <form id="formAddRestoMeasurement">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Measurement Date</label>
+            <input type="date" class="form-control" id="mDate" aria-label="Measurement date" required value="2024-11-26" />
+          </div>
+          <div class="form-group">
+            <label>Milestone Name</label>
+            <input type="text" class="form-control" id="mMilestone" aria-label="Milestone name for this measurement" required placeholder="e.g. T4 - 6 Month Post-Treatment Audit" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="form-group"><label for="m_pH">pH</label><input type="number" step="0.01" class="form-control" id="m_pH" aria-label="pH measurement" placeholder="e.g. 7.45" required /></div>
+          <div class="form-group"><label for="m_Turbidity">Turbidity (NTU)</label><input type="number" step="0.1" class="form-control" id="m_Turbidity" aria-label="Turbidity in NTU" placeholder="e.g. 3.5" required /></div>
+          <div class="form-group"><label for="m_Hardness">Hardness (mg/L)</label><input type="number" step="1" class="form-control" id="m_Hardness" aria-label="Hardness in mg/L" placeholder="e.g. 195" required /></div>
+          <div class="form-group"><label for="m_TDS">TDS (mg/L)</label><input type="number" step="1" class="form-control" id="m_TDS" aria-label="TDS in mg/L" placeholder="e.g. 18000" required /></div>
+          <div class="form-group"><label for="m_Chloramines">Chloramines (mg/L)</label><input type="number" step="0.01" class="form-control" id="m_Chloramines" aria-label="Chloramines in mg/L" placeholder="e.g. 4.8" required /></div>
+          <div class="form-group"><label for="m_Sulfate">Sulfate (mg/L)</label><input type="number" step="1" class="form-control" id="m_Sulfate" aria-label="Sulfate in mg/L" placeholder="e.g. 280" required /></div>
+          <div class="form-group"><label for="m_Conductivity">Conductivity (µS/cm)</label><input type="number" step="1" class="form-control" id="m_Conductivity" aria-label="Conductivity in µS/cm" placeholder="e.g. 440" required /></div>
+          <div class="form-group"><label for="m_Organic_Carbon">Organic Carbon (mg/L)</label><input type="number" step="0.01" class="form-control" id="m_Organic_Carbon" aria-label="Organic Carbon in mg/L" placeholder="e.g. 13.2" required /></div>
+          <div class="form-group"><label for="m_Trihalomethanes">Trihalomethanes (µg/L)</label><input type="number" step="1" class="form-control" id="m_Trihalomethanes" aria-label="Trihalomethanes in µg/L" placeholder="e.g. 58" required /></div>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Analyst Engineering Observations</label>
+          <textarea class="form-control" id="mNotes" rows="2" placeholder="Describe mechanical aeration performance or biological clarity observations..."></textarea>
+        </div>
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close measurement form" onclick="document.getElementById('modalAddMeasurement').style.display='none';">Cancel</button>
+          <button type="submit" class="btn btn-teal" aria-label="Record measurement and run deterioration alert check">Record Measurement &amp; Check Alerts</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: UPDATE PROJECT STATUS -->
+  <div class="modal-overlay" id="modalUpdateStatus" style="display:none;">
+    <div class="modal-content" style="max-width:520px;">
+      <div class="modal-header">
+        <h3>Update Restoration Project Status</h3>
+        <button class="close-btn" aria-label="Close update status modal" onclick="document.getElementById('modalUpdateStatus').style.display='none';">&times;</button>
+      </div>
+      <form id="formUpdateStatus">
+        <input type="hidden" id="updateStatusProjectId" />
+        <div class="form-group">
+          <label>Project Code &amp; Station</label>
+          <input type="text" class="form-control" id="updateStatusProjectName" aria-label="Project name (read-only)" readonly style="background:#f1f5f9;" />
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>New Workflow Status</label>
+          <select class="form-control" id="updateStatusSelect" aria-label="Select new project status" required>
+            <option value="Planned">Planned</option>
+            <option value="Assessment pending">Assessment pending</option>
+            <option value="Treatment in progress">Treatment in progress</option>
+            <option value="Monitoring in progress">Monitoring in progress</option>
+            <option value="Verification pending">Verification pending</option>
+            <option value="Completed">Completed (Requires &ge; 3 Milestone Audits)</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Next Scheduled Monitoring Date</label>
+          <input type="date" class="form-control" id="updateNextDate" aria-label="Next scheduled monitoring date" />
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Engineering Status Notes</label>
+          <textarea class="form-control" id="updateStatusNotes" rows="3" placeholder="Provide reason for status transition or regulatory audit findings..."></textarea>
+        </div>
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close update status form" onclick="document.getElementById('modalUpdateStatus').style.display='none';">Cancel</button>
+          <button type="submit" class="btn btn-primary" aria-label="Save updated project status">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG RESTORATION INTERVENTION ACTIVITY -->
+  <div class="modal-overlay" id="modalLogActivity" style="display:none;">
+    <div class="modal-content" style="max-width:600px;">
+      <div class="modal-header">
+        <h3>Log Restoration / Treatment Intervention</h3>
+        <button class="close-btn" aria-label="Close log activity modal" onclick="document.getElementById('modalLogActivity').style.display='none';">&times;</button>
+      </div>
+      <form id="formLogActivity">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Intervention Date</label>
+            <input type="date" class="form-control" id="actDate" aria-label="Intervention date" required value="2024-11-26" />
+          </div>
+          <div class="form-group">
+            <label>Activity Type</label>
+            <select class="form-control" id="actType" aria-label="Select activity type" required>
+              <option value="Coagulation & Flocculation">Coagulation &amp; Flocculation (Jar Test)</option>
+              <option value="Aeration Optimization">Aeration Grid Adjustment</option>
+              <option value="Filter Media Maintenance">Filter Media Washing / Replacement</option>
+              <option value="Floating Wetland Setup">Floating Wetland Bio-Island Setup</option>
+              <option value="Disinfection Control">Chloramination / Disinfection Tuning</option>
+              <option value="Sediment Dredging">Benthic Sediment Desiltation</option>
+              <option value="Field Water Audit">Routine Comprehensive Water Audit</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Treatment Approach / Method</label>
+          <input type="text" class="form-control" id="actApproach" aria-label="Treatment approach or method"  required placeholder="e.g. Standard ASTM D2035 Jar Testing Protocol & Coagulant Adjustment" />
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Responsible Agency / Engineering Team</label>
+          <input type="text" class="form-control" id="actAgency" aria-label="Responsible agency or engineering team" placeholder="e.g. HMDA Water Quality Cell" />
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Detailed Description of Engineering Actions Taken</label>
+          <textarea class="form-control" id="actDesc" rows="3" required placeholder="Detail specific steps, equipment inspected, and physical actions taken..."></textarea>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>Observed Immediate Outcome / Result</label>
+          <input type="text" class="form-control" id="actOutcome" aria-label="Observed immediate outcome" placeholder="e.g. Floc settling velocity increased; turbidity dropped visibly" />
+        </div>
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close activity log form" onclick="document.getElementById('modalLogActivity').style.display='none';">Cancel</button>
+          <button type="submit" class="btn btn-teal" aria-label="Log the restoration intervention">Log Intervention</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" aria-live="polite" style="position:fixed; bottom:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; max-width:380px;"></div>
+
+  <!-- MODAL: SIGN IN / REGISTER -->
+  <div class="modal-overlay" id="modalAuth" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" style="display:none;">
+    <div class="modal-content" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Sign In to FluvioIntel</h3>
+        <button type="button" class="close-btn" id="btnCloseAuthModal" aria-label="Close authentication modal">&times;</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" class="btn btn-sm btn-primary" id="tabBtnSignIn">Sign In</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="tabBtnRegister">Register</button>
+      </div>
+      <div id="authErrorMsg" role="alert" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:var(--radius-sm); font-size:12.5px; margin-bottom:12px;"></div>
+      <form id="formAuthLogin" novalidate>
+        <div class="form-group">
+          <label for="authLoginEmail">Email Address</label>
+          <input type="email" class="form-control" id="authLoginEmail" aria-describedby="authErrorMsg" required placeholder="engineer@fluviointel.local" />
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label for="authLoginPassword">Password</label>
+          <input type="password" class="form-control" id="authLoginPassword" aria-describedby="authErrorMsg" required placeholder="••••••••" />
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--border-subtle); padding:8px 10px; border-radius:var(--radius-sm); font-size:11.5px; color:var(--text-muted); margin-top:12px;">
+          <strong>Demo Accounts:</strong><br/>
+          <code>analyst@fluviointel.local</code> / <code>AnalystPass123!</code> (field_analyst)<br/>
+          <code>engineer@fluviointel.local</code> / <code>EngineerPass123!</code> (district_engineer)<br/>
+          <code>authority@fluviointel.local</code> / <code>AuthorityPass123!</code> (authority)
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" id="btnCancelAuthLogin">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitLogin">Sign In</button>
+        </div>
+      </form>
+      <form id="formAuthRegister" style="display:none;" novalidate>
+        <div class="form-group">
+          <label for="authRegName">Full Name</label>
+          <input type="text" class="form-control" id="authRegName" aria-describedby="authErrorMsg" required placeholder="e.g. Ananya Reddy" />
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="authRegEmail">Email Address</label>
+          <input type="email" class="form-control" id="authRegEmail" aria-describedby="authErrorMsg" required placeholder="name@example.org" />
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="authRegPassword">Password (min 8 characters)</label>
+          <input type="password" class="form-control" id="authRegPassword" aria-describedby="authErrorMsg" required minlength="8" />
+        </div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="form-group">
+            <label for="authRegRole">Role</label>
+            <select class="form-control" id="authRegRole" aria-describedby="authErrorMsg">
+              <option value="field_analyst">Field Analyst</option>
+              <option value="district_engineer">District Engineer</option>
+              <option value="authority">Authority (Read-Only)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="authRegDistrict">District (Optional)</label>
+            <select class="form-control" id="authRegDistrict"><option value="">All / None</option></select>
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" id="btnCancelAuthReg">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitRegister">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT RESTORATION PROJECT -->
+  <div class="modal-overlay" id="modalEditProject" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-content" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>Edit Restoration Project</h3>
+        <button type="button" class="close-btn" aria-label="Close edit project modal" onclick="document.getElementById('modalEditProject').style.display='none';">&times;</button>
+      </div>
+      <form id="formEditProject">
+        <input type="hidden" id="editProjectId" />
+        <div class="form-group">
+          <label for="editProjName">Water Body / Project Name</label>
+          <input type="text" class="form-control" id="editProjName" required />
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="editProjTreatment">Treatment Approach</label>
+          <input type="text" class="form-control" id="editProjTreatment" required />
+        </div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="form-group">
+            <label for="editProjAgency">Lead Agency</label>
+            <input type="text" class="form-control" id="editProjAgency" />
+          </div>
+          <div class="form-group">
+            <label for="editProjTargetDate">Target Completion Date</label>
+            <input type="date" class="form-control" id="editProjTargetDate" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="editProjNotes">Notes</label>
+          <textarea class="form-control" id="editProjNotes" rows="2"></textarea>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalEditProject').style.display='none';">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT MEASUREMENT -->
+  <div class="modal-overlay" id="modalEditMeasurement" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-content" style="max-width:600px;">
+      <div class="modal-header">
+        <h3>Edit Monitoring Measurement</h3>
+        <button type="button" class="close-btn" aria-label="Close edit measurement modal" onclick="document.getElementById('modalEditMeasurement').style.display='none';">&times;</button>
+      </div>
+      <form id="formEditMeasurement">
+        <input type="hidden" id="editMeasProjectId" />
+        <input type="hidden" id="editMeasId" />
+        <div class="form-grid">
+          <div class="form-group"><label for="editMDate">Date</label><input type="date" class="form-control" id="editMDate" required /></div>
+          <div class="form-group"><label for="editMMilestone">Milestone Name</label><input type="text" class="form-control" id="editMMilestone" required /></div>
+        </div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="form-group"><label for="editM_pH">pH</label><input type="number" step="0.01" class="form-control" id="editM_pH" /></div>
+          <div class="form-group"><label for="editM_Turbidity">Turbidity (NTU)</label><input type="number" step="0.01" class="form-control" id="editM_Turbidity" /></div>
+          <div class="form-group"><label for="editM_Hardness">Hardness (mg/L)</label><input type="number" step="0.1" class="form-control" id="editM_Hardness" /></div>
+          <div class="form-group"><label for="editM_TDS">TDS (mg/L)</label><input type="number" step="1" class="form-control" id="editM_TDS" /></div>
+          <div class="form-group"><label for="editM_Chloramines">Chloramines (mg/L)</label><input type="number" step="0.01" class="form-control" id="editM_Chloramines" /></div>
+          <div class="form-group"><label for="editM_Sulfate">Sulfate (mg/L)</label><input type="number" step="0.1" class="form-control" id="editM_Sulfate" /></div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="editMNotes">Analyst Notes</label>
+          <textarea class="form-control" id="editMNotes" rows="2"></textarea>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalEditMeasurement').style.display='none';">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Recompute</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE -->
+  <div class="modal-overlay" id="modalConfirmDelete" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-content" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="confirmDeleteTitle">Confirm Deletion</h3>
+        <button type="button" class="close-btn" aria-label="Close delete confirmation" onclick="document.getElementById('modalConfirmDelete').style.display='none';">&times;</button>
+      </div>
+      <p id="confirmDeleteMessage" style="font-size:13.5px; color:var(--text-main); margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalConfirmDelete').style.display='none';">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmDeleteExecute" style="background:#e11d48; border-color:#e11d48;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <!-- Application Client Scripts -->
+  <script src="js/helpers.js"></script>
+  <script src="js/main.js"></script>
+  <script type="module" src="js/bg/background.js"></script>
+</body>
+</html>

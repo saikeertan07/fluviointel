@@ -1,0 +1,7 @@
+# Pinned lockfile generated for FluvioIntel ML Inference Engine
+numpy==2.3.5 --hash=sha256:d8c9082260682285ee1909be536c4f1c13ba7f32993adce1ee788a4e3fa3165b
+pandas==2.3.3 --hash=sha256:d1d37446e1d5a7d7efb6d19484ca7fcb57912d1b827ff4794fc772993c126ec6
+scikit-learn==1.7.2 --hash=sha256:2d1bf0a2fcad73836ce22a1012a6cb8fcb7801648a1dcfd5eb7c66f7f32be9ea
+shap==0.54.1 --hash=sha256:4f3c7e0988636ba4e73dbd637eb644e5bc7d0e4ef4a60156d9620023a1027ad1
+joblib==1.5.2 --hash=sha256:7bc537bc21c7cb7ef188ff6e6cf2767078e63fb2c58976b919d3f1c5c0b115a3
+flask==3.1.2 --hash=sha256:e1b764b8a24564c7810bfae6ff82743cf71a8080f5c94246067faefd7d510eb1

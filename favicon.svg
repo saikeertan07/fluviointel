@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" fill="none">
+  <defs>
+    <linearGradient id="river" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="arch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#0077b6"/>
+    </linearGradient>
+  </defs>
+  <path d="M 12 22 A 15 15 0 0 1 36 22" stroke="url(#arch)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <rect x="18" y="14" width="3.5" height="11" rx="0.8" fill="#e0f2fe"/>
+  <rect x="23" y="10" width="4.5" height="15" rx="0.8" fill="#38bdf8"/>
+  <rect x="29" y="15" width="3.5" height="10" rx="0.8" fill="#bae6fd"/>
+  <line x1="25.25" y1="6.5" x2="25.25" y2="10" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 28 26 C 34 23, 38 25, 36 29 C 33 29, 30 28, 28 26 Z" fill="url(#leaf)"/>
+  <path d="M 27 25 C 31 22, 34 23, 33 26 C 31 26, 29 25.5, 27 25 Z" fill="#6ee7b7"/>
+  <path d="M 10 37 C 22 36, 18 30, 26 27 C 27.5 26.5, 28.5 28, 25 30 C 18 33, 20 37, 7 38 Z" fill="url(#river)"/>
+  <path d="M 8 36 C 18 34, 16 30, 24 28" stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

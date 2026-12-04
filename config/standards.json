@@ -1,0 +1,98 @@
+{
+  "_readme": "Configurable water-quality standards. Nothing in this file is inferred by a model. Every limit must name its source. Only profiles/parameters with verified=true can ever contribute to a CONFIRMED_VIOLATION. Add or edit profiles freely; restart the API to reload.",
+  "default_profile": "BIS_IS_10500_2012",
+
+  "restoration": {
+    "_note": "Per-parameter restoration tolerances represent analytical/field sensor noise floors so minor jitter does not trigger false alerts or false improvements. Relative tolerances apply to the acceptable upper limit.",
+    "confirm_consecutive_worsenings": 2,
+    "single_reading_spike_multiplier": 2,
+    "tolerance": {
+      "pH": { "type": "absolute", "value": 0.1, "note": "Field pH meter repeatability (+/- 0.1 pH units)" },
+      "Turbidity_NTU": { "type": "absolute", "value": 0.1, "note": "Nephelometric turbidity sensor low-range resolution (0.1 NTU)" },
+      "TDS_mgL": { "type": "relative_to_acceptable_max", "value": 0.02, "note": "2% of 500 mg/L acceptable limit (= 10 mg/L)" },
+      "Hardness_mgL": { "type": "relative_to_acceptable_max", "value": 0.02, "note": "2% of 200 mg/L acceptable limit (= 4 mg/L)" },
+      "Sulfate_mgL": { "type": "relative_to_acceptable_max", "value": 0.02, "note": "2% of 200 mg/L acceptable limit (= 4 mg/L)" },
+      "Chloramines_mgL": { "type": "absolute", "value": 0.1, "note": "DPD colorimetric chlorine repeatability (+/- 0.1 mg/L)" }
+    },
+    "severity_thresholds": {
+      "_note": "Ratio = excess beyond enforceable limit (permissible max if defined, else acceptable max/width) divided by that limit. Consecutive-reading confirmation escalates severity by one tier.",
+      "high_ratio": 0.5,
+      "medium_ratio": 0.15
+    }
+  },
+
+  "false_alarm": {
+    "systemic_exceedance_share": 0.9,
+    "_note": "Parameters exceeding their permissible limit in more than this fraction of dataset rows are treated as systemic in the adjusted false-alarm view."
+  },
+
+  "measurement_validity": {
+    "_note": "A regulatory violation needs trustworthy data. These are data-consistency heuristics, NOT regulatory limits. Edit to suit your lab/sensor context.",
+    "confirmed_requires_measurement_method": ["laboratory_accredited"],
+    "tds_to_conductivity_ratio": {
+      "min": 0.4,
+      "max": 1.0,
+      "note": "TDS (mg/L) is normally roughly 0.4-1.0 x conductivity (uS/cm) for natural/drinking water. A ratio far outside this suggests a unit or sensor problem, so TDS-based findings are downgraded."
+    }
+  },
+
+  "profiles": {
+    "BIS_IS_10500_2012": {
+      "name": "BIS IS 10500:2012 Drinking Water - Specification (Second Revision)",
+      "publisher": "Bureau of Indian Standards",
+      "url": "https://www.bis.gov.in/other/DrinWatIS10500.pdf",
+      "verified": true,
+      "verification_note": "Values read from the text of IS 10500:2012 (Tables 1-3) on 2026-11-18. Two-tier standard: above the Acceptable Limit the water is unsuitable but may be tolerated if no alternative source exists; above the Permissible Limit the source should be rejected. 'No relaxation' means the acceptable limit is the only limit.",
+      "parameters": {
+        "pH": {
+          "unit": "pH units", "table": "Table 1",
+          "acceptable": {"min": 6.5, "max": 8.5}, "permissible": null
+        },
+        "TDS_mgL": {
+          "unit": "mg/L", "table": "Table 1",
+          "acceptable": {"max": 500}, "permissible": {"max": 2000}
+        },
+        "Turbidity_NTU": {
+          "unit": "NTU", "table": "Table 1",
+          "acceptable": {"max": 1}, "permissible": {"max": 5}
+        },
+        "Sulfate_mgL": {
+          "unit": "mg/L (as SO4)", "table": "Table 2",
+          "acceptable": {"max": 200}, "permissible": {"max": 400}
+        },
+        "Hardness_mgL": {
+          "unit": "mg/L (as CaCO3)", "table": "Table 2",
+          "acceptable": {"max": 200}, "permissible": {"max": 600}
+        },
+        "Chloramines_mgL": {
+          "unit": "mg/L (as Cl2)", "table": "Table 2",
+          "acceptable": {"max": 4.0}, "permissible": null
+        },
+        "Trihalomethanes_ugL": {
+          "unit": "ug/L", "table": "Table 3",
+          "applicable": false,
+          "note": "BIS sets limits per compound (bromoform 100, dibromochloromethane 100, bromodichloromethane 60, chloroform 200 ug/L), not for total THM. A single total-THM figure cannot establish a violation. The lowest individual limit is used only as a screening trigger.",
+          "screening": {"max": 60, "reason": "Lowest individual THM limit (bromodichloromethane). A total above this does not prove a violation; THM speciation by a laboratory is needed."}
+        },
+        "Conductivity_uScm": {"applicable": false, "note": "No limit in IS 10500:2012."},
+        "Organic_Carbon_mgL": {"applicable": false, "note": "No limit in IS 10500:2012."}
+      }
+    },
+
+    "WHO_GDWQ_ACCEPTABILITY": {
+      "name": "WHO Guidelines for Drinking-water Quality, 4th ed. (incl. addenda) - acceptability aspects",
+      "publisher": "World Health Organization",
+      "url": "https://cdn.who.int/media/docs/default-source/wash-documents/water-safety-and-quality/dwq-guidelines-4/gdwq_4ed_with_third-addenda_acceptability-aspects.pdf",
+      "verified": true,
+      "verification_note": "Only acceptability (taste/appearance) values read on 2026-11-18. WHO proposes NO health-based guideline value for these parameters, so they can raise a potential concern but never a confirmed violation. WHO health-based values (e.g. monochloramine, THMs) were NOT verified and are intentionally omitted.",
+      "health_based": false,
+      "parameters": {
+        "pH": {"unit": "pH units", "acceptable": {"min": 6.5, "max": 8.5}, "permissible": null},
+        "TDS_mgL": {"unit": "mg/L", "acceptable": {"max": 600}, "permissible": null, "note": "Palatability generally good below ~600; increasingly unpalatable above ~1000 mg/L."},
+        "Hardness_mgL": {"unit": "mg/L", "acceptable": {"max": 200}, "permissible": null, "note": "Above ~200 mg/L may cause scale; some consumers tolerate >500."},
+        "Sulfate_mgL": {"unit": "mg/L", "acceptable": {"max": 250}, "permissible": null, "note": "Taste impairment minimal below 250 mg/L."},
+        "Turbidity_NTU": {"unit": "NTU", "acceptable": {"max": 4}, "permissible": null, "note": "Below 4 NTU detectable only by instrument; large supplies should average <=0.2 NTU."}
+      }
+    }
+  }
+}

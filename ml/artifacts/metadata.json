@@ -1,0 +1,623 @@
+{
+  "model_version": "2026.11.30-daf9854f",
+  "trained_at_utc": "2026-11-30T02:28:29Z",
+  "training_seconds": 30.6,
+  "library_versions": {
+    "scikit-learn": "1.7.2",
+    "shap": "0.54.1",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3"
+  },
+  "dataset": {
+    "file": "telangana_water_quality_comprehensive.csv",
+    "sha1": "daf9854fb9e3ad9df4934f8125eb7e1d27d3b428",
+    "rows": 38500,
+    "target": "Potability",
+    "target_balance": {
+      "potable(1)": 9531,
+      "not_potable(0)": 28969,
+      "potable_share": 0.2476
+    },
+    "split": {
+      "train": 23100,
+      "validation": 7700,
+      "test": 7700,
+      "method": "stratified random 60/20/20, seed 42"
+    },
+    "missing_rate_per_feature": {
+      "pH": 0.12,
+      "Hardness_mgL": 0.0,
+      "TDS_mgL": 0.0,
+      "Chloramines_mgL": 0.0,
+      "Sulfate_mgL": 0.18,
+      "Conductivity_uScm": 0.0,
+      "Organic_Carbon_mgL": 0.0,
+      "Trihalomethanes_ugL": 0.08,
+      "Turbidity_NTU": 0.0
+    },
+    "columns_not_used_as_model_inputs": [
+      "Sample_ID",
+      "Timestamp",
+      "District",
+      "Water_Source",
+      "Sensor_ID"
+    ],
+    "caveats": [
+      "Rows have per-feature clipping (e.g. TDS floor of 300, sulfate cap of 500), suggesting the data may be synthetic or processed.",
+      "Provenance and labelling criteria of Potability are not documented."
+    ],
+    "checks": {
+      "tds_to_conductivity_ratio": {
+        "median": 51.61,
+        "share_within_plausible_range": 0.0072,
+        "plausible_range": [
+          0.4,
+          1.0
+        ]
+      },
+      "label_vs_standard": {
+        "potable_rows_exceeding_permissible_limit": {
+          "pH": 0.2875,
+          "Hardness_mgL": 0.0,
+          "TDS_mgL": 0.9865,
+          "Chloramines_mgL": 0.9689,
+          "Sulfate_mgL": 0.0283,
+          "Turbidity_NTU": 0.0577
+        },
+        "note": "Potability was NOT derived from the standard (large shares of 'potable' rows exceed BIS limits). The classifier reproduces the dataset's label; it is not a regulatory safety classifier."
+      }
+    }
+  },
+  "features": [
+    {
+      "name": "pH",
+      "required": false,
+      "training_range": [
+        0.0,
+        13.35
+      ]
+    },
+    {
+      "name": "Hardness_mgL",
+      "required": true,
+      "training_range": [
+        70.02,
+        331.92
+      ]
+    },
+    {
+      "name": "TDS_mgL",
+      "required": true,
+      "training_range": [
+        300.0,
+        60398.21
+      ]
+    },
+    {
+      "name": "Chloramines_mgL",
+      "required": true,
+      "training_range": [
+        0.73,
+        13.72
+      ]
+    },
+    {
+      "name": "Sulfate_mgL",
+      "required": false,
+      "training_range": [
+        161.37,
+        500.0
+      ]
+    },
+    {
+      "name": "Conductivity_uScm",
+      "required": true,
+      "training_range": [
+        150.0,
+        766.84
+      ]
+    },
+    {
+      "name": "Organic_Carbon_mgL",
+      "required": true,
+      "training_range": [
+        0.49,
+        28.42
+      ]
+    },
+    {
+      "name": "Trihalomethanes_ugL",
+      "required": false,
+      "training_range": [
+        0.0,
+        130.0
+      ]
+    },
+    {
+      "name": "Turbidity_NTU",
+      "required": true,
+      "training_range": [
+        1.0,
+        7.0
+      ]
+    }
+  ],
+  "feature_order": [
+    "pH",
+    "Hardness_mgL",
+    "TDS_mgL",
+    "Chloramines_mgL",
+    "Sulfate_mgL",
+    "Conductivity_uScm",
+    "Organic_Carbon_mgL",
+    "Trihalomethanes_ugL",
+    "Turbidity_NTU"
+  ],
+  "preprocessing": {
+    "classifier": "raw values, NaN handled natively",
+    "unsupervised": "median imputation -> StandardScaler (fit on train split)"
+  },
+  "models": {
+    "classifier": {
+      "name": "HistGradientBoosting",
+      "task": "binary Potability",
+      "decision_threshold": 0.5,
+      "threshold_selection": "fixed at 0.5: higher precision than the F1-tuned threshold (see metrics), so fewer unsafe samples are called potable",
+      "f1_tuned_threshold_validation": 0.3
+    },
+    "anomaly_primary": "IsolationForest",
+    "anomaly_secondary": "LocalOutlierFactor(novelty=True)",
+    "anomaly_tertiary": "RobustZScore(median/MAD)",
+    "clustering": "KMeans",
+    "dimensionality_reduction": "PCA",
+    "explainability": "SHAP TreeExplainer"
+  },
+  "metrics": {
+    "classification": {
+      "candidates_validation_roc_auc": {
+        "HistGradientBoosting": 0.7192,
+        "RandomForest": 0.7121,
+        "LogisticRegression": 0.634
+      },
+      "selected": "HistGradientBoosting",
+      "test": {
+        "n": 7700,
+        "roc_auc": 0.7243,
+        "pr_auc": 0.5839,
+        "brier_score": 0.1367,
+        "majority_class_accuracy_baseline": 0.7525,
+        "at_tuned_threshold": {
+          "threshold": 0.3,
+          "accuracy": 0.8273,
+          "precision": 0.7182,
+          "recall": 0.4974,
+          "f1": 0.5877,
+          "confusion_matrix": {
+            "labels": [
+              "not_potable(0)",
+              "potable(1)"
+            ],
+            "matrix": [
+              [
+                5422,
+                372
+              ],
+              [
+                958,
+                948
+              ]
+            ]
+          }
+        },
+        "at_0.5": {
+          "threshold": 0.5,
+          "accuracy": 0.8304,
+          "precision": 0.7988,
+          "recall": 0.4208,
+          "f1": 0.5512,
+          "confusion_matrix": {
+            "labels": [
+              "not_potable(0)",
+              "potable(1)"
+            ],
+            "matrix": [
+              [
+                5592,
+                202
+              ],
+              [
+                1104,
+                802
+              ]
+            ]
+          }
+        }
+      },
+      "grouped_by_district": {
+        "available": true,
+        "method": "5-fold GroupKFold by District",
+        "n_districts": 9,
+        "candidates_roc_auc": {
+          "HistGradientBoosting": 0.7266,
+          "RandomForest": 0.7279,
+          "LogisticRegression": 0.6388
+        },
+        "selected_model": "HistGradientBoosting",
+        "roc_auc": 0.7266,
+        "pr_auc": 0.5937,
+        "recall_at_0.5": 0.4248
+      },
+      "temporal_split": {
+        "available": true,
+        "method": "chronological 80/20 split by Timestamp",
+        "train_n": 30800,
+        "test_n": 7700,
+        "train_end": "2025-04-14 22:06:00",
+        "test_start": "2025-04-14 22:26:00",
+        "roc_auc": 0.7365,
+        "pr_auc": 0.6072,
+        "recall_at_0.5": 0.4321
+      },
+      "cv_roc_auc_5fold_train+val": {
+        "mean": 0.7267,
+        "std": 0.0044
+      },
+      "permutation_importance_val_roc_auc": {
+        "pH": 0.1117,
+        "TDS_mgL": 0.0808,
+        "Chloramines_mgL": 0.0803,
+        "Trihalomethanes_ugL": 0.0332,
+        "Turbidity_NTU": 0.0191,
+        "Sulfate_mgL": 0.0185,
+        "Hardness_mgL": 0.0007,
+        "Conductivity_uScm": -0.0012,
+        "Organic_Carbon_mgL": -0.003
+      },
+      "shap_mean_abs_val": {
+        "pH": 0.4364,
+        "TDS_mgL": 0.3205,
+        "Chloramines_mgL": 0.2756,
+        "Trihalomethanes_ugL": 0.1514,
+        "Turbidity_NTU": 0.0984,
+        "Sulfate_mgL": 0.0547,
+        "Organic_Carbon_mgL": 0.0131,
+        "Conductivity_uScm": 0.0096,
+        "Hardness_mgL": 0.0083
+      }
+    },
+    "anomaly_detection": {
+      "algorithms": {
+        "isolation_forest": {
+          "n_estimators": 300,
+          "contamination": 0.02,
+          "threshold_on_train_score": 0.52688
+        },
+        "local_outlier_factor": {
+          "n_neighbors": 50,
+          "novelty": true,
+          "contamination": 0.02,
+          "threshold_on_train_score": 1.34907
+        },
+        "robust_z_score": {
+          "method": "median_and_scaled_mad",
+          "threshold": 3.5,
+          "train_flag_rate": 0.0034
+        }
+      },
+      "decision_rule": "is_anomaly = flagged by Isolation Forest OR LOF OR Robust Z-Score (|z| >= 3.5)",
+      "ground_truth_available": false,
+      "ground_truth_note": "The dataset has no anomaly labels. Real anomaly accuracy cannot be measured; the injection test below is a synthetic sanity check only.",
+      "test_flag_rates": {
+        "isolation_forest": 0.0214,
+        "lof": 0.0217,
+        "robust_z_score": 0.0022,
+        "any_three": 0.0296,
+        "both_if_lof": 0.0144,
+        "agreement_rate_of_if_lof_flags": 0.5023
+      },
+      "synthetic_injection_sanity_check": {
+        "single_feature_shift_3sd": {
+          "isolation_forest_recall": 0.109,
+          "lof_recall": 0.356,
+          "robust_z_recall": 0.302,
+          "any_three_recall": 0.422
+        },
+        "single_feature_shift_5sd": {
+          "isolation_forest_recall": 0.156,
+          "lof_recall": 0.876,
+          "robust_z_recall": 0.904,
+          "any_three_recall": 0.918
+        },
+        "single_feature_shift_8sd": {
+          "isolation_forest_recall": 0.15,
+          "lof_recall": 0.957,
+          "robust_z_recall": 0.957,
+          "any_three_recall": 0.957
+        }
+      },
+      "relation_to_dataset_label": {
+        "potable_rate_among_flagged": 0.1842,
+        "potable_rate_among_unflagged": 0.2495,
+        "note": "If these are similar, 'unusual' says little about the dataset's Potability label - unusual does not mean unsafe."
+      },
+      "false_positive_analysis": {
+        "standard_profile": "BIS_IS_10500_2012",
+        "test_exceedance_rate_acceptable_limit": {
+          "pH": 0.4792,
+          "Hardness_mgL": 0.4591,
+          "TDS_mgL": 0.9927,
+          "Chloramines_mgL": 0.974,
+          "Sulfate_mgL": 0.8219,
+          "Turbidity_NTU": 0.9999
+        },
+        "test_exceedance_rate_permissible_limit": {
+          "pH": 0.4792,
+          "Hardness_mgL": 0.0,
+          "TDS_mgL": 0.9884,
+          "Chloramines_mgL": 0.974,
+          "Sulfate_mgL": 0.0443,
+          "Turbidity_NTU": 0.1035
+        },
+        "potable_labelled_train_rows_exceeding_permissible": {
+          "pH": 0.2875,
+          "Hardness_mgL": 0.0,
+          "TDS_mgL": 0.9865,
+          "Chloramines_mgL": 0.9689,
+          "Sulfate_mgL": 0.0283,
+          "Turbidity_NTU": 0.0577
+        },
+        "parameters_exceeding_in_>90pct_of_samples": [
+          "TDS_mgL",
+          "Chloramines_mgL"
+        ],
+        "flagged_anomalies_without_any_permissible_exceedance": 0.0,
+        "flagged_anomalies_with_no_exceedance_excluding_systemic_params": 0.1886,
+        "note": "Anomalies are rarity relative to this training set, not regulatory violations. Flagged samples that meet every verified limit (excluding parameters where nearly the whole dataset exceeds the limit) are 'unusual but valid' false positives for safety purposes."
+      }
+    },
+    "clustering": {
+      "algorithm": "KMeans",
+      "k": 2,
+      "k_selection_silhouette": {
+        "2": 0.0739,
+        "3": 0.0674,
+        "4": 0.0658,
+        "5": 0.065,
+        "6": 0.0665,
+        "7": 0.0664,
+        "8": 0.0685
+      },
+      "test": {
+        "silhouette": 0.072,
+        "davies_bouldin": 3.4728,
+        "calinski_harabasz": 599.6423
+      },
+      "stability_ari_across_seeds": 0.3158,
+      "agreement_with_label_diagnostic": {
+        "adjusted_rand_vs_potability": 0.0104,
+        "nmi_vs_potability": 0.0118
+      },
+      "profiles": [
+        {
+          "cluster_id": 0,
+          "size": 11338,
+          "share": 0.4908,
+          "potable_rate": 0.1887,
+          "mean": {
+            "pH": 7.43,
+            "Hardness_mgL": 192.195,
+            "TDS_mgL": 26539.46,
+            "Chloramines_mgL": 7.679,
+            "Sulfate_mgL": 331.395,
+            "Conductivity_uScm": 430.01,
+            "Organic_Carbon_mgL": 13.694,
+            "Trihalomethanes_ugL": 70.276,
+            "Turbidity_NTU": 3.699
+          },
+          "std": {
+            "pH": 1.57,
+            "Hardness_mgL": 34.622,
+            "TDS_mgL": 7550.586,
+            "Chloramines_mgL": 1.508,
+            "Sulfate_mgL": 42.071,
+            "Conductivity_uScm": 85.078,
+            "Organic_Carbon_mgL": 3.386,
+            "Trihalomethanes_ugL": 16.134,
+            "Turbidity_NTU": 0.741
+          },
+          "median": {
+            "pH": 7.43,
+            "Hardness_mgL": 192.375,
+            "TDS_mgL": 26466.785,
+            "Chloramines_mgL": 7.67,
+            "Sulfate_mgL": 331.435,
+            "Conductivity_uScm": 429.745,
+            "Organic_Carbon_mgL": 13.71,
+            "Trihalomethanes_ugL": 70.28,
+            "Turbidity_NTU": 3.69
+          },
+          "distance_to_centroid_p95": 4.0372
+        },
+        {
+          "cluster_id": 1,
+          "size": 11762,
+          "share": 0.5092,
+          "potable_rate": 0.3043,
+          "mean": {
+            "pH": 6.793,
+            "Hardness_mgL": 201.172,
+            "TDS_mgL": 17672.333,
+            "Chloramines_mgL": 6.51,
+            "Sulfate_mgL": 336.369,
+            "Conductivity_uScm": 423.113,
+            "Organic_Carbon_mgL": 14.886,
+            "Trihalomethanes_ugL": 62.392,
+            "Turbidity_NTU": 4.276
+          },
+          "std": {
+            "pH": 1.557,
+            "Hardness_mgL": 34.265,
+            "TDS_mgL": 7559.509,
+            "Chloramines_mgL": 1.474,
+            "Sulfate_mgL": 41.837,
+            "Conductivity_uScm": 85.481,
+            "Organic_Carbon_mgL": 3.385,
+            "Trihalomethanes_ugL": 16.013,
+            "Turbidity_NTU": 0.732
+          },
+          "median": {
+            "pH": 6.81,
+            "Hardness_mgL": 201.2,
+            "TDS_mgL": 17848.605,
+            "Chloramines_mgL": 6.51,
+            "Sulfate_mgL": 336.645,
+            "Conductivity_uScm": 423.185,
+            "Organic_Carbon_mgL": 14.89,
+            "Trihalomethanes_ugL": 62.56,
+            "Turbidity_NTU": 4.28
+          },
+          "distance_to_centroid_p95": 4.0179
+        }
+      ],
+      "interpretation_note": "Silhouette near 0 means weak cluster structure: groups are soft partitions of a continuous cloud, not distinct water types."
+    },
+    "pca": {
+      "n_components": 9,
+      "explained_variance_ratio": [
+        0.1154,
+        0.1137,
+        0.1123,
+        0.1115,
+        0.1107,
+        0.1102,
+        0.1094,
+        0.109,
+        0.1077
+      ],
+      "cumulative_explained_variance": [
+        0.1154,
+        0.2291,
+        0.3414,
+        0.4529,
+        0.5636,
+        0.6738,
+        0.7832,
+        0.8923,
+        1.0
+      ],
+      "loadings": {
+        "PC1": {
+          "pH": -0.114,
+          "Hardness_mgL": -0.0591,
+          "TDS_mgL": 0.515,
+          "Chloramines_mgL": 0.5118,
+          "Sulfate_mgL": 0.0982,
+          "Conductivity_uScm": 0.3588,
+          "Organic_Carbon_mgL": -0.2169,
+          "Trihalomethanes_ugL": 0.3605,
+          "Turbidity_NTU": -0.3755
+        },
+        "PC2": {
+          "pH": -0.4682,
+          "Hardness_mgL": 0.0833,
+          "TDS_mgL": -0.1995,
+          "Chloramines_mgL": 0.1874,
+          "Sulfate_mgL": 0.5449,
+          "Conductivity_uScm": 0.4068,
+          "Organic_Carbon_mgL": -0.0106,
+          "Trihalomethanes_ugL": -0.2273,
+          "Turbidity_NTU": 0.4298
+        },
+        "PC3": {
+          "pH": 0.1008,
+          "Hardness_mgL": 0.7728,
+          "TDS_mgL": 0.3528,
+          "Chloramines_mgL": -0.056,
+          "Sulfate_mgL": -0.0051,
+          "Conductivity_uScm": -0.1725,
+          "Organic_Carbon_mgL": -0.3611,
+          "Trihalomethanes_ugL": 0.0262,
+          "Turbidity_NTU": 0.3228
+        },
+        "PC4": {
+          "pH": 0.19,
+          "Hardness_mgL": 0.1724,
+          "TDS_mgL": 0.0573,
+          "Chloramines_mgL": 0.1065,
+          "Sulfate_mgL": 0.3964,
+          "Conductivity_uScm": -0.202,
+          "Organic_Carbon_mgL": 0.6898,
+          "Trihalomethanes_ugL": 0.4823,
+          "Turbidity_NTU": 0.1144
+        },
+        "PC5": {
+          "pH": 0.0924,
+          "Hardness_mgL": -0.0275,
+          "TDS_mgL": -0.2709,
+          "Chloramines_mgL": -0.5591,
+          "Sulfate_mgL": 0.2749,
+          "Conductivity_uScm": 0.26,
+          "Organic_Carbon_mgL": -0.3715,
+          "Trihalomethanes_ugL": 0.5628,
+          "Turbidity_NTU": -0.0821
+        },
+        "PC6": {
+          "pH": 0.8412,
+          "Hardness_mgL": -0.0969,
+          "TDS_mgL": -0.0657,
+          "Chloramines_mgL": 0.2193,
+          "Sulfate_mgL": 0.2496,
+          "Conductivity_uScm": 0.2613,
+          "Organic_Carbon_mgL": -0.13,
+          "Trihalomethanes_ugL": -0.2707,
+          "Turbidity_NTU": 0.099
+        },
+        "PC7": {
+          "pH": 0.072,
+          "Hardness_mgL": 0.1183,
+          "TDS_mgL": 0.0318,
+          "Chloramines_mgL": -0.088,
+          "Sulfate_mgL": -0.5744,
+          "Conductivity_uScm": 0.6441,
+          "Organic_Carbon_mgL": 0.3156,
+          "Trihalomethanes_ugL": 0.1598,
+          "Turbidity_NTU": 0.3195
+        },
+        "PC8": {
+          "pH": 0.0042,
+          "Hardness_mgL": -0.58,
+          "TDS_mgL": 0.4768,
+          "Chloramines_mgL": -0.1398,
+          "Sulfate_mgL": 0.0282,
+          "Conductivity_uScm": -0.1741,
+          "Organic_Carbon_mgL": -0.13,
+          "Trihalomethanes_ugL": 0.129,
+          "Turbidity_NTU": 0.5933
+        },
+        "PC9": {
+          "pH": 0.0102,
+          "Hardness_mgL": -0.0461,
+          "TDS_mgL": -0.5111,
+          "Chloramines_mgL": 0.5481,
+          "Sulfate_mgL": -0.26,
+          "Conductivity_uScm": -0.2328,
+          "Organic_Carbon_mgL": -0.2743,
+          "Trihalomethanes_ugL": 0.391,
+          "Turbidity_NTU": 0.2937
+        }
+      },
+      "distance_thresholds_train": {
+        "hotelling_t2": {
+          "95": 17.1685,
+          "99": 22.1176,
+          "99.9": 28.5994
+        }
+      },
+      "test_share_beyond_train_p99": {
+        "t2": 0.0105
+      },
+      "distance_note": "Hotelling T2 over all components (equivalent to squared Mahalanobis distance). A reconstruction-error (Q) statistic is omitted: with all components kept it is identically ~0.",
+      "interpretation_note": "If explained variance is spread evenly across components, the features are nearly uncorrelated and 2-D plots show little structure."
+    }
+  }
+}

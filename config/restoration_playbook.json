@@ -1,0 +1,60 @@
+{
+  "_note": "Generic investigation prompts for parameter deterioration alerts. These are possible causes to investigate and engineering options to evaluate with a certified engineer, not automated diagnoses.",
+  "parameters": {
+    "Turbidity_NTU": {
+      "possible_causes": "Possible causes to investigate: storm runoff sediment shock, coagulant dosing interruption, or filter bed channeling.",
+      "options_to_evaluate": [
+        "Evaluate enhanced lamella tube settler sedimentation with a certified engineer",
+        "Review coagulant dosing rates via on-site jar testing"
+      ],
+      "next_measurements": ["Turbidity_NTU", "pH"]
+    },
+    "pH": {
+      "possible_causes": "Possible causes to investigate: depletion of buffering media bed (Calcite) or acidic/alkaline industrial discharge into watershed.",
+      "options_to_evaluate": [
+        "Inspect contact neutralization media bed capacity with a certified engineer",
+        "Evaluate auxiliary alkaline/acid neutralization dosing under telemetry"
+      ],
+      "next_measurements": ["pH", "Turbidity_NTU"]
+    },
+    "TDS_mgL": {
+      "possible_causes": "Possible causes to investigate: saline groundwater intrusion, high seasonal evaporation rate, or membrane scaling/fouling.",
+      "options_to_evaluate": [
+        "Evaluate chemical cleaning-in-place (CIP) for reverse osmosis membranes with a certified engineer",
+        "Inspect upstream agricultural or industrial runoff containment"
+      ],
+      "next_measurements": ["TDS_mgL", "Conductivity_uScm", "Sulfate_mgL", "Hardness_mgL"]
+    },
+    "Hardness_mgL": {
+      "possible_causes": "Possible causes to investigate: mineral-rich groundwater inflow, limestone dissolution, or ion-exchange resin exhaustion.",
+      "options_to_evaluate": [
+        "Evaluate ion-exchange softening regeneration cycles with a certified engineer",
+        "Review lime-soda softening dosing ratios via laboratory jar testing"
+      ],
+      "next_measurements": ["Hardness_mgL", "pH", "TDS_mgL"]
+    },
+    "Sulfate_mgL": {
+      "possible_causes": "Possible causes to investigate: industrial effluent intrusion, gypsum dissolution, or coagulant over-dosing (alum).",
+      "options_to_evaluate": [
+        "Audit alum/sulfate-based coagulant dosing with a certified engineer",
+        "Evaluate reverse osmosis or anion-exchange polishing"
+      ],
+      "next_measurements": ["Sulfate_mgL", "TDS_mgL", "pH"]
+    },
+    "Chloramines_mgL": {
+      "possible_causes": "Possible causes to investigate: exhaustion of catalytic granular activated carbon (GAC) capacity or raw ammonia breakthrough.",
+      "options_to_evaluate": [
+        "Evaluate thermal reactivation or media replacement of GAC contactor with a certified engineer",
+        "Inspect upstream raw water ammonia levels"
+      ],
+      "next_measurements": ["Chloramines_mgL", "pH", "Turbidity_NTU"]
+    }
+  },
+  "default": {
+    "possible_causes": "Possible causes to investigate: biological fluctuation, upstream runoff, or sensor calibration drift.",
+    "options_to_evaluate": [
+      "Conduct accredited laboratory speciation and verify sensor calibration with standard buffers with a certified engineer"
+    ],
+    "next_measurements": ["pH", "Turbidity_NTU"]
+  }
+}

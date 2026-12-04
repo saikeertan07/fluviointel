@@ -1,0 +1,29 @@
+{
+  "name": "water-checker",
+  "version": "1.0.0",
+  "description": "Water Quality Classification, Abnormal Sample Identification, and Smart Water Restoration Intelligence Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node scripts/db-init.js",
+    "seed": "node db/seed.js",
+    "seed:extra": "node scripts/seed-extra.js",
+    "test": "node scripts/run-all-tests.js",
+    "test:unit": "node --test tests/*.test.js",
+    "test:syntax": "node scripts/test-syntax.js",
+    "test:db": "node scripts/test-db-integrity.js",
+    "test:edge-cases": "node scripts/test-restoration-edge-cases.js",
+    "test:e2e": "node scripts/test-e2e.js",
+    "test:workflows": "node scripts/verify-workflows.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.3",
+    "three": "0.158.0"
+  }
+}
