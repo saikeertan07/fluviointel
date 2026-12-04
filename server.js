@@ -67,11 +67,27 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log("====================================================");
-  console.log("FluvioIntel Water Intelligence & Restoration API");
-  console.log(`Server running at: http://localhost:${PORT}`);
-  console.log(`Connected ML Engine at: ${config.mlUrl}`);
-  console.log(`Database connected: ${process.env.DB_NAME || "water_checker"}`);
-  console.log("====================================================");
-});
+async function ensureDatabaseReady() {
+  try {
+    const [rows] = await pool.query("SELECT COUNT(*) AS cnt FROM districts");
+    if (rows && rows[0] && rows[0].cnt > 0) return;
+  } catch {
+    // Table missing on fresh cloud MySQL -> run seed
+  }
+  console.log("Database empty or uninitialized — running db/seed.js...");
+  const { execSync } = require("child_process");
+  execSync("node db/seed.js", { stdio: "inherit" });
+}
+
+ensureDatabaseReady()
+  .catch((err) => console.error("Auto-seed warning:", err.message))
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log("====================================================");
+      console.log("FluvioIntel Water Intelligence & Restoration API");
+      console.log(`Server running at: http://localhost:${PORT}`);
+      console.log(`Connected ML Engine at: ${config.mlUrl}`);
+      console.log(`Database connected: ${process.env.DB_NAME || "water_checker"}`);
+      console.log("====================================================");
+    });
+  });
