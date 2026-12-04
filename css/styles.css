@@ -1390,3 +1390,62 @@ table.data-table tr:hover td {
   font-size: 13px;
   color: var(--navy-900);
 }
+
+/* ==========================================================================
+   DARK MODE TOGGLE (body.dark-mode)
+   ========================================================================== */
+body.dark-mode .card,
+body.dark-mode .kpi-card {
+  background: rgba(11, 21, 40, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.30) !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode .card h2,
+body.dark-mode .card h3,
+body.dark-mode .card h4,
+body.dark-mode .kpi-value {
+  color: #ffffff !important;
+}
+
+body.dark-mode .card p,
+body.dark-mode .card td,
+body.dark-mode .card li,
+body.dark-mode .card label,
+body.dark-mode .card strong,
+body.dark-mode .kpi-label,
+body.dark-mode .kpi-sub {
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode .card th {
+  color: #bae6fd !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+}
+
+body.dark-mode .card .data-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.dark-mode .card .form-control {
+  background: rgba(15, 23, 42, 0.65) !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+body.dark-mode .card .fact-box {
+  background: rgba(15, 23, 42, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+body.dark-mode .card .fact-box small,
+body.dark-mode .card .text-muted {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .card .fact-box b {
+  color: #ffffff !important;
+}

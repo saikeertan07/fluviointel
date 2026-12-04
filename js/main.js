@@ -66,6 +66,23 @@ const AppState = {
   cachedTreatments: []
 };
 
+function initThemeToggle() {
+  const btn = document.getElementById('btnThemeToggle');
+  if (!btn) return;
+  const saved = localStorage.getItem('fluvioTheme') || 'light';
+  const apply = (mode) => {
+    const isDark = mode === 'dark';
+    document.body.classList.toggle('dark-mode', isDark);
+    btn.textContent = isDark ? '☀️' : '🌙';
+    btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    localStorage.setItem('fluvioTheme', mode);
+  };
+  apply(saved);
+  btn.addEventListener('click', () => {
+    apply(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+  });
+}
+
 function showToast(message, type = 'info') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
@@ -114,6 +131,7 @@ const TAB_TITLES = {
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initThemeToggle();
   setupNavigation();
   await initAuth();
   setupCrudModals();
