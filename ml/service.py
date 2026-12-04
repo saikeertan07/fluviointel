@@ -14,7 +14,8 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from flask import Flask, jsonify, request
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request
 
 ART = Path(__file__).resolve().parent / "artifacts"
 STARTED = time.time()
@@ -30,7 +31,7 @@ ROBUST_SIGMAS = B.get("robust_sigmas", {f: float(B["stats"][f]["std"] or 1.0) fo
 ROBUST_Z_THR = float(B.get("robust_z_thr", 3.5))
 MAX_IMPUTED_FOR_ANOMALY = 2
 CLASS_LABELS = {0: "not_potable", 1: "potable"}
-app = Flask(__name__)
+app = FastAPI(title="FluvioIntel ML Service", version="2.0.0")
 
 
 def pct(sorted_arr, v):
@@ -176,28 +177,31 @@ def infer(rows):
 
 @app.get("/health")
 def health():
-    return jsonify(status="ok", model_version=META["model_version"], classifier=B["classifier_name"], uptime_seconds=round(time.time() - STARTED, 1))
+    return {"status": "ok", "model_version": META["model_version"], "classifier": B["classifier_name"], "uptime_seconds": round(time.time() - STARTED, 1)}
 
 
 @app.get("/model-info")
 def model_info():
-    return jsonify(META)
+    return META
 
 
 @app.get("/reference/pca")
 def ref_pca():
-    return jsonify({**REF, "explained_variance_ratio": META["metrics"]["pca"]["explained_variance_ratio"][:2]})
+    return {**REF, "explained_variance_ratio": META["metrics"]["pca"]["explained_variance_ratio"][:2]}
 
 
 @app.post("/infer")
-def do_infer():
-    body = request.get_json(silent=True)
+async def do_infer(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = None
     if not body or not isinstance(body.get("samples"), list) or not body["samples"]:
-        return jsonify(error="body must be {'samples': [..]}"), 400
+        raise HTTPException(status_code=400, detail="body must be {'samples': [..]}")
     t = time.time()
     res = infer(body["samples"])
-    return jsonify(results=res, model_version=META["model_version"], inference_ms=round((time.time() - t) * 1000, 1))
+    return {"results": res, "model_version": META["model_version"], "inference_ms": round((time.time() - t) * 1000, 1)}
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=int(os.environ.get("ML_PORT", 5001)), threaded=True)
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("ML_PORT", 5001)))
