@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: fluviointel-water-checker
+    name: fluviointel
     runtime: node
     plan: free
     buildCommand: npm install
