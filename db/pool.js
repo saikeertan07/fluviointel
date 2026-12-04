@@ -10,6 +10,10 @@ const pool = mysql.createPool({
   connectionLimit: 15,
 });
 
+pool.on("connection", (conn) => {
+  conn.query("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
+});
+
 /**
  * Execute an async callback inside a MySQL transaction.
  * Automatically commits on success and rolls back on any error.
