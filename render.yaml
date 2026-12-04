@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: fluviointel-water-checker
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: water_checker
+      - key: EXTERNAL_ML_URL
+        value: https://overture-stomp-comrade.ngrok-free.dev
