@@ -525,7 +525,7 @@ async function seed() {
     }
     console.log(`Seeded ${summaries.length} aggregated district monitoring locations.`);
 
-    console.log("6. Seeding water samples from CSV (2,500 real samples)...");
+    console.log("6. Seeding water samples from CSV (10,000 real samples)...");
     const csvPath = path.join(__dirname, "..", "data", "telangana_water_quality_comprehensive.csv");
     if (fs.existsSync(csvPath)) {
       const fileStream = fs.createReadStream(csvPath);
@@ -534,7 +534,7 @@ async function seed() {
       let lineCount = 0;
       let headers = null;
       const batch = [];
-      const maxRows = 2500;
+      const maxRows = 10000;
 
       for await (const line of rl) {
         if (!headers) {
