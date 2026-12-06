@@ -1937,6 +1937,10 @@ function setupSampleAnalysisEvents() {
         body: JSON.stringify(payload)
       });
       const data = await res.json();
+      if (!res.ok || !data.analysis) {
+        const msg = (data.error && data.error.message) || data.error || data.message || ("HTTP " + res.status);
+        throw new Error(msg);
+      }
       displayAnalysisResults(data);
     } catch (err) {
       alert("Error analyzing sample: " + err.message);

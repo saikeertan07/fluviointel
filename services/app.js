@@ -30,13 +30,46 @@ function createAnalysisRouter({ pool, authenticate, authorizeRole }) {
 
   // ---- POST /api/analyze --------------------------------------------------------------
   router.post("/api/analyze", ...authMiddleware, wrap(async (req, res) => {
-    const info = await ml.modelInfo();
+    const DEFAULT_FEATURES = [
+      "pH", "Hardness_mgL", "TDS_mgL", "Chloramines_mgL",
+      "Sulfate_mgL", "Conductivity_uScm", "Organic_Carbon_mgL",
+      "Trihalomethanes_ugL", "Turbidity_NTU"
+    ];
+    let info;
+    let mlAvailable = true;
+    try {
+      info = await ml.modelInfo();
+    } catch (_err) {
+      mlAvailable = false;
+      info = { features: DEFAULT_FEATURES, model_version: "bis-fallback" };
+    }
     const input = req.body;
-    const { validated, sampleId } = await prepare(input, info.features);
+    const { validated, sampleId } = await prepare(input, info.features || DEFAULT_FEATURES);
     const t = Date.now();
 
-    const { results, model_version } = await ml.infer([validated.values]);
-    const analysis = buildAnalysis({ validated, ml: results[0], modelInfo: info });
+    let mlRow;
+    let model_version = info.model_version || "bis-fallback";
+    if (mlAvailable) {
+      try {
+        const inferRes = await ml.infer([validated.values]);
+        mlRow = inferRes.results[0];
+        model_version = inferRes.model_version || model_version;
+      } catch (_err) {
+        mlAvailable = false;
+      }
+    }
+    if (!mlRow) {
+      mlRow = {
+        predicted_label: "not_potable",
+        potability_probability: 0.5,
+        is_anomaly: false,
+        anomaly_score: 0,
+        cluster_id: 0,
+        shap_top_features: [],
+        ml_unavailable: true
+      };
+    }
+    const analysis = buildAnalysis({ validated, ml: mlRow, modelInfo: info });
 
     const matrixCell = analysis.matrix_cell;
     const matrixExplanation = analysis.matrix_explanation;
