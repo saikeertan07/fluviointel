@@ -13,6 +13,141 @@ const CLIENT_API_BASE = (
 ).replace(/\/$/, "");
 
 const _origFetch = window.fetch.bind(window);
+
+// Stakeholder Roles (Viewer, Field Analyst, District Engineer, State Head)
+let currentUserRole = localStorage.getItem("fluvio_user_role") || "Viewer";
+let assignedDistrictId = localStorage.getItem("fluvio_assigned_district") || "";
+let assignedProjectId = localStorage.getItem("fluvio_assigned_project") || "";
+
+function changeUserRole(role) {
+  currentUserRole = role;
+  localStorage.setItem("fluvio_user_role", role);
+  applyStakeholderRoleUI();
+  window.location.reload();
+}
+
+function changeAssignedDistrict(distId) {
+  assignedDistrictId = String(distId);
+  localStorage.setItem("fluvio_assigned_district", assignedDistrictId);
+  applyStakeholderRoleUI();
+  window.location.reload();
+}
+
+function selectProfileRole(role) {
+  changeUserRole(role);
+  document.getElementById("navProfileMenu")?.classList.remove("open");
+}
+
+function changeAssignedProject(projId) {
+  assignedProjectId = String(projId);
+  localStorage.setItem("fluvio_assigned_project", assignedProjectId);
+  applyStakeholderRoleUI();
+  window.location.reload();
+}
+
+function applyStakeholderRoleUI() {
+  document.body.setAttribute("data-role", currentUserRole);
+  const avatarMeta = {
+    "Viewer": { icon: "VW", color: "#64748b", label: "Viewer" },
+    "Field Analyst": { icon: "FA", color: "#10b981", label: "Field Analyst" },
+    "District Engineer": { icon: "DE", color: "#2563eb", label: "District Engineer" },
+    "State Head": { icon: "SH", color: "#f59e0b", label: "State Head" }
+  };
+  const meta = avatarMeta[currentUserRole] || avatarMeta["Viewer"];
+  const pName = document.getElementById("profileUserName");
+  const pRole = document.getElementById("profileUserRole");
+  if (pName) pName.textContent = meta.label;
+  if (pRole) pRole.textContent = meta.label;
+  const navAvatar = document.getElementById("navAvatar");
+  if (navAvatar) {
+    navAvatar.textContent = meta.icon;
+    navAvatar.style.background = meta.color;
+  }
+  document.querySelectorAll(".profile-menu-item").forEach((item) => {
+    const active = item.getAttribute("data-role") === currentUserRole;
+    item.style.background = active ? "rgba(56, 189, 248, 0.16)" : "transparent";
+  });
+  const distSel = document.getElementById("assignedDistrictSelect");
+  if (distSel) {
+    distSel.style.display = (currentUserRole === "District Engineer") ? "inline-block" : "none";
+  }
+  const projSel = document.getElementById("assignedProjectSelect");
+  if (projSel) {
+    projSel.style.display = (currentUserRole === "Field Analyst") ? "inline-block" : "none";
+  }
+
+  let banner = document.getElementById("roleContextBanner");
+  if (!banner) {
+    const mainEl = document.querySelector("main") || document.body;
+    banner = document.createElement("div");
+    banner.id = "roleContextBanner";
+    banner.style.cssText = "padding:8px 14px;margin:0 0 14px;border-radius:10px;font-size:12.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(148,163,184,0.18);border-left:4px solid #64748b;background:rgba(15,23,42,0.68);backdrop-filter:blur(10px);color:#cbd5e1;";
+    mainEl.insertBefore(banner, mainEl.firstChild);
+  }
+
+  const distName = distSel && distSel.options[distSel.selectedIndex]
+    ? distSel.options[distSel.selectedIndex].text
+    : "Assigned District";
+
+  if (currentUserRole === "Viewer") {
+    banner.style.borderLeftColor = "#64748b";
+    banner.innerHTML = "<span><strong style='color:#f8fafc'>Viewer Mode</strong> — Read-only access across all districts</span><span style='color:#94a3b8'>Scope: All Districts</span>";
+  } else if (currentUserRole === "Field Analyst") {
+    const projName = projSel && projSel.options[projSel.selectedIndex]
+      ? projSel.options[projSel.selectedIndex].text
+      : "Assigned Project";
+    banner.style.borderLeftColor = "#10b981";
+    banner.innerHTML = "<span><strong style='color:#6ee7b7'>Field Analyst</strong> — Screening for <strong style='color:#f8fafc'>" + projName + "</strong></span><span style='color:#6ee7b7'>" + projName + "</span>";
+  } else if (currentUserRole === "District Engineer") {
+    banner.style.borderLeftColor = "#3b82f6";
+    banner.innerHTML = "<span><strong style='color:#93c5fd'>District Engineer</strong> — Managing <strong style='color:#f8fafc'>" + distName + "</strong></span><span style='color:#93c5fd'>District: " + distName + "</span>";
+  } else {
+    banner.style.borderLeftColor = "#f59e0b";
+    banner.innerHTML = "<span><strong style='color:#fcd34d'>State Head</strong> — Executive access across <strong style='color:#f8fafc'>all districts</strong></span><span style='color:#fcd34d'>State-Wide</span>";
+  }
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  applyStakeholderRoleUI();
+  document.querySelectorAll(".profile-menu-item").forEach((item) => {
+    item.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const role = item.getAttribute("data-role");
+      if (role) selectProfileRole(role);
+    });
+  });
+  const distSel = document.getElementById("assignedDistrictSelect");
+  if (distSel) {
+    distSel.addEventListener("change", () => changeAssignedDistrict(distSel.value));
+  }
+  const projSel = document.getElementById("assignedProjectSelect");
+  if (projSel) {
+    projSel.addEventListener("change", () => changeAssignedProject(projSel.value));
+  }
+  try {
+    const rDist = await _origFetch(CLIENT_API_BASE + "/api/districts");
+    const dDist = await rDist.json();
+    const listDist = dDist.districts || dDist.data || [];
+    if (distSel && listDist.length > 0) {
+      if (!assignedDistrictId) assignedDistrictId = String(listDist[0].id);
+      distSel.innerHTML = listDist.map((x) => '<option value="' + x.id + '">' + x.name + "</option>").join("");
+      distSel.value = assignedDistrictId;
+    }
+  } catch (_e) { /* ignore */ }
+  try {
+    const rProj = await _origFetch(CLIENT_API_BASE + "/api/restoration/projects");
+    const dProj = await rProj.json();
+    const listProj = dProj.projects || dProj.data || [];
+    if (projSel && listProj.length > 0) {
+      if (!assignedProjectId) assignedProjectId = String(listProj[0].id);
+      projSel.innerHTML = listProj.map((p) => '<option value="' + p.id + '">' + (p.water_body_name || p.project_code) + "</option>").join("");
+      projSel.value = assignedProjectId;
+    }
+  } catch (_e) { /* ignore */ }
+  applyStakeholderRoleUI();
+  setTimeout(applyStakeholderRoleUI, 400);
+});
 window.fetch = async function(url, options = {}) {
   let targetUrl = url;
   if (typeof targetUrl === 'string' && targetUrl.startsWith('/api/') && CLIENT_API_BASE) {
@@ -23,6 +158,12 @@ window.fetch = async function(url, options = {}) {
   if (isApi) {
     const token = sessionStorage.getItem('fluvio_token');
     const headers = new Headers(options.headers || {});
+    headers.set('X-User-Role', currentUserRole);
+    const isScoped = (currentUserRole === 'Field Analyst' || currentUserRole === 'District Engineer') && assignedDistrictId;
+    const method = (options.method || 'GET').toUpperCase();
+    if (isScoped && method === 'GET' && typeof targetUrl === 'string' && !targetUrl.includes('district_id=') && !targetUrl.includes('/api/districts') && !targetUrl.includes('/api/health') && !targetUrl.includes('/api/model-info')) {
+      targetUrl += (targetUrl.includes('?') ? '&' : '?') + 'district_id=' + encodeURIComponent(assignedDistrictId);
+    }
     if (token && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${token}`);
     }
@@ -73,7 +214,9 @@ function initThemeToggle() {
   const apply = (mode) => {
     const isDark = mode === 'dark';
     document.body.classList.toggle('dark-mode', isDark);
-    btn.textContent = isDark ? '☀️' : '🌙';
+    btn.innerHTML = isDark
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
     btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
     localStorage.setItem('fluvioTheme', mode);
   };
@@ -231,6 +374,7 @@ function updateAuthUI() {
     if (btnRegProj) btnRegProj.style.display = 'none';
   }
   applyRolePermissions();
+  if (typeof applyStakeholderRoleUI === "function") applyStakeholderRoleUI();
 }
 
 function applyRolePermissions() {

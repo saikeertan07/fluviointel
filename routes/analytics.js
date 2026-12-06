@@ -35,6 +35,7 @@ module.exports = function createAnalyticsRouter() {
   const router = express.Router();
 router.get("/api/data", async (_req, res) => {
   try {
+    const districtId = _req.query.district_id ? parseInt(_req.query.district_id, 10) : null;
     const [metaRows] = await pool.query("SELECT meta_key, meta_value FROM dataset_meta");
     const meta = {};
     for (const row of metaRows) meta[row.meta_key] = row.meta_value;
@@ -61,8 +62,9 @@ router.get("/api/data", async (_req, res) => {
       FROM location_summaries ls
       JOIN districts d ON d.id = ls.district_id
       JOIN water_sources ws ON ws.id = ls.source_id
+      ${districtId ? "WHERE d.id = ?" : ""}
       ORDER BY d.name, ws.source_key
-    `);
+    `, districtId ? [districtId] : []);
 
     const [statRows] = await pool.query(`
       SELECT location_id, param_name, mean_val, min_val, max_val, p05_val, p95_val
@@ -147,20 +149,50 @@ router.get("/api/data", async (_req, res) => {
    ========================================================================== */
 router.get("/api/dashboard/stats", async (_req, res) => {
   try {
-    const [[metaTotalRow]] = await pool.query("SELECT meta_value FROM dataset_meta WHERE meta_key = 'rows_total'");
-    const totalSamples = metaTotalRow ? parseInt(metaTotalRow.meta_value) : 38500;
-    const [[potablePctRow]] = await pool.query("SELECT meta_value FROM dataset_meta WHERE meta_key = 'overall_potable_pct'");
-    const potablePct = potablePctRow ? parseFloat(potablePctRow.meta_value) : 24.8;
+    const districtId = _req.query.district_id ? parseInt(_req.query.district_id, 10) : null;
+    let totalSamples = 0;
+    let goodSamples = 0;
+    let poorSamples = 0;
 
-    const goodSamples = Math.round(totalSamples * (potablePct / 100));
-    const poorSamples = totalSamples - goodSamples;
+    if (districtId) {
+      const [[distSum]] = await pool.query(
+        "SELECT COALESCE(SUM(sample_count), 0) AS total_samples, COALESCE(SUM(ROUND(sample_count * potable_pct / 100)), 0) AS good_samples FROM location_summaries WHERE district_id = ?",
+        [districtId]
+      );
+      totalSamples = Number(distSum?.total_samples || 0);
+      goodSamples = Number(distSum?.good_samples || 0);
+      poorSamples = Math.max(0, totalSamples - goodSamples);
+    } else {
+      const [[metaTotalRow]] = await pool.query("SELECT meta_value FROM dataset_meta WHERE meta_key = 'rows_total'");
+      totalSamples = metaTotalRow ? parseInt(metaTotalRow.meta_value) : 38500;
+      const [[potablePctRow]] = await pool.query("SELECT meta_value FROM dataset_meta WHERE meta_key = 'overall_potable_pct'");
+      const potablePct = potablePctRow ? parseFloat(potablePctRow.meta_value) : 24.8;
+      goodSamples = Math.round(totalSamples * (potablePct / 100));
+      poorSamples = totalSamples - goodSamples;
+    }
 
-    const [[distCountRow]] = await pool.query("SELECT COUNT(*) AS district_count FROM districts");
+    const [[distCountRow]] = districtId
+      ? [[{ district_count: 1 }]]
+      : await pool.query("SELECT COUNT(*) AS district_count FROM districts");
     const [[srcCountRow]] = await pool.query("SELECT COUNT(*) AS source_count FROM water_sources");
-    const [[restorationCountRow]] = await pool.query("SELECT COUNT(*) AS restoration_count FROM restoration_projects WHERE status IN ('Treatment in progress', 'Monitoring in progress', 'Assessment pending', 'Verification pending', 'Planned', 'active')");
-    const [[improvingCountRow]] = await pool.query("SELECT COUNT(*) AS improving_count FROM restoration_projects WHERE restoration_status IN ('Improving', 'Target Met')");
-    const [[deterioratingCountRow]] = await pool.query("SELECT COUNT(*) AS deteriorating_count FROM restoration_projects WHERE restoration_status = 'Deteriorating' OR id IN (SELECT DISTINCT project_id FROM alerts WHERE is_resolved = 0)");
-    const [[activeAlertsRow]] = await pool.query("SELECT COUNT(*) AS active_alerts FROM alerts WHERE is_resolved = 0");
+    const [[restorationCountRow]] = await pool.query(
+      "SELECT COUNT(*) AS restoration_count FROM restoration_projects WHERE status IN ('Treatment in progress', 'Monitoring in progress', 'Assessment pending', 'Verification pending', 'Planned', 'active')" + (districtId ? " AND district_id = ?" : ""),
+      districtId ? [districtId] : []
+    );
+    const [[improvingCountRow]] = await pool.query(
+      "SELECT COUNT(*) AS improving_count FROM restoration_projects WHERE restoration_status IN ('Improving', 'Target Met')" + (districtId ? " AND district_id = ?" : ""),
+      districtId ? [districtId] : []
+    );
+    const [[deterioratingCountRow]] = await pool.query(
+      "SELECT COUNT(*) AS deteriorating_count FROM restoration_projects WHERE (restoration_status = 'Deteriorating' OR id IN (SELECT DISTINCT project_id FROM alerts WHERE is_resolved = 0))" + (districtId ? " AND district_id = ?" : ""),
+      districtId ? [districtId] : []
+    );
+    const [[activeAlertsRow]] = await pool.query(
+      districtId
+        ? "SELECT COUNT(*) AS active_alerts FROM alerts WHERE is_resolved = 0 AND project_id IN (SELECT id FROM restoration_projects WHERE district_id = ?)"
+        : "SELECT COUNT(*) AS active_alerts FROM alerts WHERE is_resolved = 0",
+      districtId ? [districtId] : []
+    );
 
     // Parameter distribution means from overall_stats
     const [overallStats] = await pool.query("SELECT param_name, mean_val FROM overall_stats");

@@ -409,8 +409,9 @@ body {
   animation: dropdownFade 0.16s ease forwards;
 }
 
-.nav-profile-menu.open {
-  display: flex;
+.nav-profile-menu.open,
+#navProfileMenu.open {
+  display: flex !important;
 }
 
 .profile-header {

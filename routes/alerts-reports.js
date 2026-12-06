@@ -13,6 +13,7 @@ module.exports = function createAlertsReportsRouter() {
    ========================================================================== */
 router.get("/api/alerts", async (_req, res) => {
   try {
+    const districtId = _req.query.district_id ? parseInt(_req.query.district_id, 10) : null;
     const [alerts] = await pool.query(`
       SELECT 
         a.*,
@@ -23,8 +24,9 @@ router.get("/api/alerts", async (_req, res) => {
       LEFT JOIN restoration_projects rp ON rp.id = a.project_id
       LEFT JOIN districts d ON d.id = rp.district_id
       LEFT JOIN users u ON u.id = a.resolved_by
+      ${districtId ? "WHERE rp.district_id = ?" : ""}
       ORDER BY a.created_at DESC
-    `);
+    `, districtId ? [districtId] : []);
     res.json({ success: true, alerts });
   } catch (err) {
     console.error("GET /api/alerts error:", err);

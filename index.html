@@ -77,28 +77,15 @@
 
       <nav class="navbar-menu" id="navbarMenu">
         <a class="nav-link active" data-tab="tab-dashboard">
-          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-          </svg>
           <span>Dashboard</span>
         </a>
         <a class="nav-link" data-tab="tab-sample-analysis">
-          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-          </svg>
           <span>Water Testing</span>
         </a>
 
         <!-- Restoration Operations Dropdown -->
         <div class="nav-dropdown">
           <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Restoration Operations menu">
-            <svg class="nav-svg-icon nav-icon-leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-            </svg>
             <span>Restoration Operations</span>
             <span class="dropdown-chevron">▾</span>
           </button>
@@ -144,13 +131,6 @@
         <!-- Monitoring & Stations Dropdown -->
         <div class="nav-dropdown">
           <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Monitoring and Stations menu">
-            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
-              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
-              <circle cx="12" cy="12" r="2"></circle>
-              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
-              <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path>
-            </svg>
             <span>Monitoring &amp; Stations</span>
             <span class="dropdown-chevron">▾</span>
           </button>
@@ -175,11 +155,6 @@
         <!-- Trends & Reports Dropdown -->
         <div class="nav-dropdown">
           <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Trends and Reports menu">
-            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 20V10"></path>
-              <path d="M12 20V4"></path>
-              <path d="M6 20v-6"></path>
-            </svg>
             <span>Trends &amp; Reports</span>
             <span class="dropdown-chevron">▾</span>
           </button>
@@ -211,10 +186,6 @@
         <!-- Diagnostics & Standards Dropdown -->
         <div class="nav-dropdown">
           <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Diagnostics and Standards menu">
-            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
             <span>Diagnostics &amp; Standards</span>
             <span class="dropdown-chevron">▾</span>
           </button>
@@ -265,7 +236,11 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
-        <button class="nav-icon-btn" id="btnThemeToggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">🌙</button>
+        <button class="nav-icon-btn" id="btnThemeToggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
         <button class="nav-icon-btn" id="navBtnNotifications" title="Deterioration Alerts" aria-label="Notifications">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -278,29 +253,39 @@
             <span class="nav-avatar" id="navAvatar">FI</span>
             <span class="dropdown-chevron">▾</span>
           </button>
-          <div class="nav-profile-menu" id="navProfileMenu" style="display:none;">
+          <div class="nav-profile-menu" id="navProfileMenu">
             <div class="profile-header">
               <strong id="profileUserName">Guest (Read-Only)</strong>
               <small id="profileUserRole">Not signed in — sign in to submit data</small>
             </div>
             <hr class="profile-divider">
+            <div style="padding:4px 10px 6px;">
+              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;color:#94a3b8;margin-bottom:4px;">Switch Profile Role</div>
+              <a class="profile-item profile-menu-item" data-role="Viewer">Viewer (Read-only)</a>
+              <a class="profile-item profile-menu-item" data-role="Field Analyst">Field Analyst</a>
+              <a class="profile-item profile-menu-item" data-role="District Engineer">District Engineer</a>
+              <a class="profile-item profile-menu-item" data-role="State Head">State Head (All)</a>
+            </div>
+            <hr class="profile-divider">
             <a class="profile-item" id="btnProfileAuth">
-              <span>🔑</span> <span id="lblProfileAuth">Sign In / Register</span>
+              <span id="lblProfileAuth">Sign In / Register</span>
             </a>
             <a class="profile-item" id="btnProfileScreenSample">
-              <span>🧪</span> Screen Water Sample
+              Screen Water Sample
             </a>
             <a class="profile-item" id="btnProfileRegisterProject" style="display:none;">
-              <span>🌱</span> Register Restoration
+              Register Restoration
             </a>
             <a class="profile-item" id="btnProfileViewAudit">
-              <span>📑</span> Environmental Audit
+              Environmental Audit
             </a>
             <a class="profile-item" id="btnProfileSignOut" style="display:none; color:#e11d48;">
-              <span>🚪</span> Sign Out
+              Sign Out
             </a>
           </div>
         </div>
+        <select id="assignedDistrictSelect" class="role-select" style="display:none;max-width:155px;padding:5px 10px;border-radius:999px;border:1px solid rgba(59,130,246,0.45);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;text-overflow:ellipsis;" title="Select Assigned District"></select>
+        <select id="assignedProjectSelect" class="role-select" style="display:none;max-width:170px;padding:5px 10px;border-radius:999px;border:1px solid rgba(16,185,129,0.45);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;text-overflow:ellipsis;" title="Select Assigned Project"></select>
         <button class="navbar-mobile-toggle" id="navMobileToggle" aria-label="Toggle navigation menu">
           <span></span>
           <span></span>

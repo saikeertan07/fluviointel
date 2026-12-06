@@ -31,6 +31,7 @@ module.exports = function createRestorationRouter() {
    ========================================================================== */
 router.get("/api/restoration/projects", async (_req, res) => {
   try {
+    const districtId = _req.query.district_id ? parseInt(_req.query.district_id, 10) : null;
     const [projects] = await pool.query(`
       SELECT 
         rp.*,
@@ -42,8 +43,9 @@ router.get("/api/restoration/projects", async (_req, res) => {
       LEFT JOIN water_bodies wb ON wb.id = rp.water_body_id
       JOIN districts d ON d.id = rp.district_id
       JOIN water_sources ws ON ws.id = rp.water_source_id
+      ${districtId ? "WHERE rp.district_id = ?" : ""}
       ORDER BY rp.created_at DESC
-    `);
+    `, districtId ? [districtId] : []);
     res.json({ success: true, projects });
   } catch (err) {
     console.error("GET /api/restoration/projects error:", err);

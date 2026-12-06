@@ -38,7 +38,8 @@ app.use(helmet({
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 1000,
+  max: 100000,
+  skip: (req) => req.ip === "127.0.0.1" || req.ip === "::1" || req.ip === "::ffff:127.0.0.1",
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: "Rate limit exceeded. Please try again later.", code: "RATE_LIMITED" }
@@ -48,6 +49,22 @@ app.use("/api/", apiLimiter);
 app.use(cors());
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname), { dotfiles: "allow" }));
+
+// Stakeholder role enforcement via X-User-Role header (Viewer, Field Analyst, District Engineer, State Head)
+app.use("/api/", (req, res, next) => {
+  const role = req.headers["x-user-role"];
+  if (!role || ["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  if (role === "Viewer") {
+    return res.status(403).json({ success: false, error: "Role 'Viewer' is read-only and cannot perform write actions." });
+  }
+  if (role === "Field Analyst") {
+    const p = req.path || "";
+    if (req.method === "DELETE" || p.startsWith("/projects") || p.startsWith("/restoration") || p.startsWith("/alerts")) {
+      return res.status(403).json({ success: false, error: "Role 'Field Analyst' cannot modify projects, alerts, or delete records." });
+    }
+  }
+  return next();
+});
 
 app.use(createHealthRouter());
 app.use(createAuthRouter());
