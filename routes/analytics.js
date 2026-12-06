@@ -121,6 +121,13 @@ router.get("/api/data", async (_req, res) => {
       };
     }
 
+    if (districtId && Object.keys(districts).length === 0) {
+      const [[dRow]] = await pool.query("SELECT name, lat, lng FROM districts WHERE id = ?", [districtId]);
+      if (dRow && dRow.lat != null && dRow.lng != null) {
+        districts[dRow.name] = { lat: dRow.lat, lng: dRow.lng, sources: {} };
+      }
+    }
+
     for (const d of Object.values(districts)) {
       const srcList = Object.values(d.sources);
       const totalN = srcList.reduce((acc, s) => acc + (s.n || 0), 0);
