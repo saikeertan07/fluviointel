@@ -9,7 +9,7 @@
 // and attach Authorization: Bearer <token> from sessionStorage + handle 401/403 globally.
 const CLIENT_API_BASE = (
   new URLSearchParams(window.location.search).get("api") ||
-  (window.location.port === "3000" ? "" : "http://localhost:3000")
+  ((window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && window.location.port !== "3000" ? "http://localhost:3000" : "")
 ).replace(/\/$/, "");
 
 const _origFetch = window.fetch.bind(window);
