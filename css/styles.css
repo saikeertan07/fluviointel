@@ -1450,3 +1450,12 @@ body.dark-mode .card .text-muted {
 body.dark-mode .card .fact-box b {
   color: #ffffff !important;
 }
+
+/* Prevent wide tables inside grid-2 from overflowing their cards */
+.grid-2 > * {
+  min-width: 0;
+}
+.table-responsive {
+  overflow-x: auto;
+  max-width: 100%;
+}
