@@ -361,7 +361,11 @@ const TREATMENTS_DATA = [
 ];
 
 async function seed() {
-  const schemaSql = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
+  const dbName = process.env.DB_NAME || "water_checker";
+  const schemaSql = fs
+    .readFileSync(path.join(__dirname, "schema.sql"), "utf8")
+    .replace(/CREATE DATABASE IF NOT EXISTS\s+water_checker[^;]*;/i, "")
+    .replace(/USE\s+water_checker\s*;/i, "");
   const data = loadStaticData();
 
   const conn = await mysql.createConnection({
