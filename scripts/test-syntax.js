@@ -33,8 +33,9 @@ function checkJsFile(relPath) {
 function checkPyFile(relPath) {
   const fullPath = path.join(ROOT, relPath);
   if (!fs.existsSync(fullPath)) return;
+  const pyCmd = process.platform === "win32" ? "python" : "python3";
   try {
-    execSync(`python3 -m py_compile "${fullPath}"`, { stdio: 'pipe' });
+    execSync(`${pyCmd} -m py_compile "${fullPath}"`, { stdio: "pipe" });
     console.log(`  ✓ Python Compilation Succeeded: ${relPath}`);
     passed++;
   } catch (err) {

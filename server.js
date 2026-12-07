@@ -26,6 +26,7 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+      scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://cdnjs.cloudflare.com"],
       imgSrc: ["'self'", "data:", "blob:", "https://mt1.google.com", "https://*.google.com", "https://server.arcgisonline.com", "https://tile.openstreetmap.org", "https://*.tile.openstreetmap.org", "https://tile.opentopomap.org", "https://cdnjs.cloudflare.com"],
       connectSrc: ["'self'", "http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:5001", "https://*.ngrok-free.dev"],
