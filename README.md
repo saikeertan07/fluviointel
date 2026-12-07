@@ -53,7 +53,7 @@ Under **strict** BIS acceptable limits, `0` of 38,500 samples are fully complian
                     │                                       │
                     ▼                                       ▼
 ┌────────────────────────────────────────┐ ┌───────────────────────────────────┐
-│        DATABASE TIER (MySQL)           │ │   ML MICROSERVICE (Flask :5001)   │
+│        DATABASE TIER (MySQL)           │ │  EXTERNAL ML API (ngrok / HTTPS)  │
 │  • 18 Relational Tables (InnoDB, 3NF)  │ │  • HistGradientBoosting           │
 │  • Districts, Sources, Water Bodies    │ │  • IF + LOF + Robust Z-Score      │
 │  • Restoration Projects & Milestones   │ │  • PCA (Hotelling T²) & SHAP      │
@@ -89,8 +89,8 @@ Under **strict** BIS acceptable limits, `0` of 38,500 samples are fully complian
    During training, `ml/train.py` scores all 38,500 rows with the classifier and all three anomaly detectors (`IsolationForest`, `LocalOutlierFactor`, `RobustZScore`) and writes `ml/artifacts/dataset_scores.csv`. At runtime, `GET /api/analytics/false-alarms` runs `services/safety.js` and `services/falseAlarms.js` over all 38,500 rows once and caches the result.
 5. **Start the ML service (Terminal 1):**
    ```bash
-   python3 ml/service.py
-   # Listening on http://127.0.0.1:5001
+   # Set EXTERNAL_ML_URL in .env to your active ngrok ML tunnel URL
+   # Example: EXTERNAL_ML_URL=https://your-tunnel.ngrok-free.dev
    ```
 6. **Start the Node.js server (Terminal 2):**
    ```bash
@@ -104,7 +104,7 @@ Under **strict** BIS acceptable limits, `0` of 38,500 samples are fully complian
 
 ## Demo Walkthrough
 
-1. **Start up:** Run `npm run db:init`, `npm run seed`, start `python3 ml/service.py` (Terminal 1), then `npm start` (Terminal 2) and open `http://localhost:3000`.
+1. **Start up:** Run `npm run db:init`, `npm run seed`, set `EXTERNAL_ML_URL` in `.env`, then run `npm start` and open `http://localhost:3000`.
 2. **Dashboard (`tab-dashboard`):** Inspect the **Screening Verdict Separation** KPIs under the default **Adjusted** view (non-zero `ANOMALOUS`, `POTENTIAL_QUALITY_CONCERN`, and `No BIS concern (adjusted)` with the safety-certificate footnote; live counts come from `GET /api/analytics/false-alarms`), and toggle to **Strict** to see zero samples meeting all BIS acceptable limits.
 3. **Water Testing (`tab-sample-analysis`):** Submit a sample to see the **BIS IS 10500:2012** safety assessment first (`No BIS concern (not a safety certificate)` when `NORMAL`) and the **Statistical Context (Not a Safety Verdict)** panel second (live model metrics from `GET /api/model-info`).
 4. **Anomaly & Rarity Audit (`tab-anomaly`):** Review detector flag rates (`Isolation Forest`, `LOF`, `Robust Z-Score`), the synthetic-injection recall sanity-check table, and the 3-view **False-Alarm Investigation** (`Adjusted` / `Permissible` / `Strict` with driving parameters and example samples).

@@ -97,10 +97,10 @@ function applyStakeholderRoleUI() {
       ? projSel.options[projSel.selectedIndex].text
       : "Assigned Project";
     banner.style.borderLeftColor = "#10b981";
-    banner.innerHTML = "<span><strong style='color:#6ee7b7'>Field Analyst</strong> — Screening for <strong style='color:#f8fafc'>" + projName + "</strong></span><span style='color:#6ee7b7'>" + projName + "</span>";
+    banner.innerHTML = "<span><strong style='color:#6ee7b7'>Field Analyst</strong> — Screening for <strong style='color:#f8fafc'>" + esc(projName) + "</strong></span><span style='color:#6ee7b7'>" + esc(projName) + "</span>";
   } else if (currentUserRole === "District Engineer") {
     banner.style.borderLeftColor = "#3b82f6";
-    banner.innerHTML = "<span><strong style='color:#93c5fd'>District Engineer</strong> — Managing <strong style='color:#f8fafc'>" + distName + "</strong></span><span style='color:#93c5fd'>District: " + distName + "</span>";
+    banner.innerHTML = "<span><strong style='color:#93c5fd'>District Engineer</strong> — Managing <strong style='color:#f8fafc'>" + esc(distName) + "</strong></span><span style='color:#93c5fd'>District: " + esc(distName) + "</span>";
   } else {
     banner.style.borderLeftColor = "#f59e0b";
     banner.innerHTML = "<span><strong style='color:#fcd34d'>State Head</strong> — Executive access across <strong style='color:#f8fafc'>all districts</strong></span><span style='color:#fcd34d'>State-Wide</span>";
@@ -131,7 +131,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     const listDist = dDist.districts || dDist.data || [];
     if (distSel && listDist.length > 0) {
       if (!assignedDistrictId) assignedDistrictId = String(listDist[0].id);
-      distSel.innerHTML = listDist.map((x) => '<option value="' + x.id + '">' + x.name + "</option>").join("");
+      distSel.innerHTML = listDist.map((x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + "</option>").join("");
       distSel.value = assignedDistrictId;
     }
   } catch (_e) { /* ignore */ }
@@ -141,7 +141,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     const listProj = dProj.projects || dProj.data || [];
     if (projSel && listProj.length > 0) {
       if (!assignedProjectId) assignedProjectId = String(listProj[0].id);
-      projSel.innerHTML = listProj.map((p) => '<option value="' + p.id + '">' + (p.water_body_name || p.project_code) + "</option>").join("");
+      projSel.innerHTML = listProj.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.water_body_name || p.project_code) + "</option>").join("");
       projSel.value = assignedProjectId;
     }
   } catch (_e) { /* ignore */ }
@@ -286,6 +286,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupDailyProgressEvents();
   setupActivityLogEvents();
   await checkHealth();
+  setInterval(checkHealth, 60000);
   await loadMetadataAndData();
   await loadWaterBodies();
   await loadTreatmentEngine();
@@ -309,7 +310,7 @@ function canSubmitFieldData() {
 function openAuthModal(mode = 'login', promptMsg = '') {
   const modal = document.getElementById('modalAuth');
   if (!modal) return;
-  modal.style.display = 'flex';
+  openModal('modalAuth');
   const errEl = document.getElementById('authErrorMsg');
   if (errEl) {
     if (promptMsg) {
@@ -343,8 +344,7 @@ function openAuthModal(mode = 'login', promptMsg = '') {
 }
 
 function closeAuthModal() {
-  const modal = document.getElementById('modalAuth');
-  if (modal) modal.style.display = 'none';
+  closeModal('modalAuth');
 }
 
 function updateAuthUI() {
@@ -396,10 +396,9 @@ function applyRolePermissions() {
   const engReason = !role ? 'Sign in as District Engineer to manage projects' : 'Requires District Engineer role';
 
   setWriteBtn(document.getElementById('btnSubmitSample'), canSubmitFieldData(), fieldReason);
-  setWriteBtn(document.getElementById('btnAddMeasurement'), canSubmitFieldData(), fieldReason);
-  setWriteBtn(document.getElementById('btnLogActivity'), canSubmitFieldData(), fieldReason);
-  setWriteBtn(document.getElementById('btnOpenRegisterModal'), isEngineer(), engReason);
-  setWriteBtn(document.getElementById('btnOpenUpdateStatusModal'), isEngineer(), engReason);
+  setWriteBtn(document.getElementById('btnAddRestoMeasurement'), canSubmitFieldData(), fieldReason);
+  setWriteBtn(document.getElementById('btnOpenLogActivityModal'), canSubmitFieldData(), fieldReason);
+  setWriteBtn(document.getElementById('btnRegisterRestoration'), isEngineer(), engReason);
 }
 
 async function initAuth() {
@@ -546,12 +545,12 @@ function openConfirmDelete(title, message, onConfirm) {
   document.getElementById('confirmDeleteTitle').textContent = title;
   document.getElementById('confirmDeleteMessage').textContent = message;
   _confirmDeleteHandler = onConfirm;
-  modal.style.display = 'flex';
+  openModal('modalConfirmDelete');
 }
 
 function setupCrudModals() {
   document.getElementById('btnConfirmDeleteExecute')?.addEventListener('click', async () => {
-    document.getElementById('modalConfirmDelete').style.display = 'none';
+    closeModal('modalConfirmDelete');
     if (typeof _confirmDeleteHandler === 'function') {
       await _confirmDeleteHandler();
       _confirmDeleteHandler = null;
@@ -578,7 +577,7 @@ function setupCrudModals() {
       showToast(data.error?.message || data.error || 'Failed to update project.', 'error');
       return;
     }
-    document.getElementById('modalEditProject').style.display = 'none';
+    closeModal('modalEditProject');
     showToast('Project updated.', 'success');
     await loadRestorationProjects();
     loadLeaderboard();
@@ -616,7 +615,7 @@ function setupCrudModals() {
       showToast(data.error?.message || data.error || 'Failed to update measurement.', 'error');
       return;
     }
-    document.getElementById('modalEditMeasurement').style.display = 'none';
+    closeModal('modalEditMeasurement');
     showToast(`Measurement updated (${data.restoration_status}).`, 'success');
     await loadDailyProgressForProject(projectId);
     await loadRestorationProjects();
@@ -750,7 +749,7 @@ function setupNavigation() {
   document.getElementById('btnProfileRegisterProject')?.addEventListener('click', () => {
     profileMenu?.classList.remove('open');
     switchTab('tab-restoration');
-    document.getElementById('modalRegisterProject').style.display = 'flex';
+    openModal('modalRegisterProject');
   });
 
   document.getElementById('btnProfileViewAudit')?.addEventListener('click', () => {
@@ -777,17 +776,9 @@ function setupNavigation() {
     }
   });
 
-  document.getElementById('btnNewScreening')?.addEventListener('click', () => {
-    switchTab('tab-sample-analysis');
-  });
-
-  document.getElementById('btnExportQuickReport')?.addEventListener('click', () => {
-    switchTab('tab-reports');
-  });
-
   document.getElementById('btnRegisterNewFromCleaning')?.addEventListener('click', () => {
     switchTab('tab-restoration');
-    document.getElementById('modalRegisterProject').style.display = 'flex';
+    openModal('modalRegisterProject');
   });
 }
 
@@ -840,12 +831,20 @@ async function checkHealth() {
     const dot = document.getElementById('systemHealthDot');
     const txt = document.getElementById('systemHealthText');
     if (dot && txt) {
-      if (data.status === 'ok' && data.ml_service?.reachable) {
+      const dbOk = Boolean(data.database?.connected);
+      const mlOk = Boolean(data.ml_service?.reachable);
+      if (dbOk && mlOk) {
         dot.className = 'status-dot';
         txt.textContent = 'ML & DB Connected';
+      } else if (dbOk && !mlOk) {
+        dot.className = 'status-dot error';
+        txt.textContent = 'ML Offline (ngrok)';
+      } else if (!dbOk && mlOk) {
+        dot.className = 'status-dot error';
+        txt.textContent = 'Database Offline';
       } else {
         dot.className = 'status-dot error';
-        txt.textContent = 'Service Degraded';
+        txt.textContent = 'Backend Offline';
       }
     }
   } catch (err) {
@@ -911,7 +910,7 @@ function populateParamAverages(avgs) {
   tbody.innerHTML = rows.map(r => {
     const val = avgs[r.key] ? Number(avgs[r.key]).toFixed(2) : "–";
     return `<tr>
-      <td><strong>${r.name}</strong></td>
+      <td><strong>${esc(r.name)}</strong></td>
       <td><strong>${val}</strong></td>
       <td>${r.bis}</td>
       <td>${r.range}</td>
@@ -989,7 +988,7 @@ async function loadWaterBodies() {
     if (picker) {
       picker.innerHTML = '<option value="">Select a District Monitoring Station...</option>';
       AppState.waterBodies.forEach(wb => {
-        picker.insertAdjacentHTML('beforeend', `<option value="${wb.id}">${wb.name} (${wb.code}) - ${wb.district_name}</option>`);
+        picker.insertAdjacentHTML('beforeend', `<option value="${wb.id}">${esc(wb.name)} (${esc(wb.code)}) - ${esc(wb.district_name)}</option>`);
       });
     }
 
@@ -1071,7 +1070,7 @@ window.loadWaterBodyProfile = async function(wbId) {
         const ar = data.active_restoration;
         restoBox.innerHTML = `
           <div class="card" style="border-left:4px solid var(--teal-600); background:#fcfdfd;">
-            <h4>${ar.project.water_body_name} (${ar.project.project_code})</h4>
+            <h4>${esc(ar.project.water_body_name)} (${esc(ar.project.project_code)})</h4>
             <p><strong>Treatment Approach:</strong> ${ar.project.treatment_approach}</p>
             <p><strong>Milestones Recorded:</strong> ${ar.measurements.length} | <strong>Current Status:</strong> <span class="badge badge-good">${ar.project.restoration_status}</span></p>
             <div style="margin-top:12px;">
@@ -1112,7 +1111,7 @@ window.screenWaterBodySample = function(s) {
 
 window.registerProjectForWb = function(wbId) {
   document.getElementById('regWaterBodySelect').value = wbId;
-  document.getElementById('modalRegisterProject').style.display = 'flex';
+  openModal('modalRegisterProject');
 };
 
 /* ==========================================================================
@@ -1396,7 +1395,7 @@ function renderDistrictFacts(facts) {
   const el = document.getElementById('districtFacts');
   if (!el) return;
   el.innerHTML = `
-    <div class="fact-box"><small>Location / District</small><b>${facts.title}</b></div>
+    <div class="fact-box"><small>Location / District</small><b>${esc(facts.title)}</b></div>
     <div class="fact-box"><small>Nearest Dataset District</small><b>${facts.nearest}</b></div>
     <div class="fact-box"><small>Coordinates</small><b>${facts.coords}</b></div>
     <div class="fact-box"><small>Context / Address</small><b>${facts.address}</b></div>
@@ -1604,8 +1603,8 @@ async function loadDistrictWaterBodiesRanking(districtName) {
       .map(
         (w, i) => `<tr>
           <td><strong>#${i + 1}</strong></td>
-          <td>${w.name}</td>
-          <td>${w.source_label || w.source_key || '–'}</td>
+          <td>${esc(w.name)}</td>
+          <td>${esc(w.source_label || w.source_key || '–')}</td>
           <td><span class="badge badge-good">${Number(w.potable_pct || 0).toFixed(1)}%</span></td>
         </tr>`
       )
@@ -1615,8 +1614,8 @@ async function loadDistrictWaterBodiesRanking(districtName) {
       .map(
         (w, i) => `<tr>
           <td><strong>#${i + 1}</strong></td>
-          <td>${w.name}</td>
-          <td>${w.source_label || w.source_key || '–'}</td>
+          <td>${esc(w.name)}</td>
+          <td>${esc(w.source_label || w.source_key || '–')}</td>
           <td><span class="badge badge-danger">${Number(w.potable_pct || 0).toFixed(1)}%</span></td>
         </tr>`
       )
@@ -1627,7 +1626,7 @@ async function loadDistrictWaterBodiesRanking(districtName) {
       <div style="background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
           <strong style="color:#92400e;">Recommended to Clean Next:</strong>
-          <span style="color:#1e293b; font-weight:600;">${cleanNext.name}</span>
+          <span style="color:#1e293b; font-weight:600;">${esc(cleanNext.name)}</span>
           <span class="text-sm" style="color:#64748b;">(${cleanNext.source_label || cleanNext.source_key} · ${Number(cleanNext.potable_pct || 0).toFixed(1)}% potable${Number(cleanNext.active_restoration_count || 0) === 0 ? ' · No active restoration' : ''})</span>
         </div>
         <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('tab-restoration')">Start / Track Restoration →</button>
@@ -2070,33 +2069,38 @@ function displayAnalysisResults(data) {
   }
 
   // Secondary Panel: Statistical Context (Not a Safety Verdict)
-  document.getElementById('valResPotability').textContent = isPotable ? 'Dataset: potable' : 'Dataset: not potable';
+  document.getElementById('valResPotability').textContent = an.classification?.predicted_label == null ? 'Dataset: –' : (isPotable ? 'Dataset: potable' : 'Dataset: not potable');
   document.getElementById('cardResClassification').className = `kpi-card ${isPotable ? 'kpi-teal' : 'kpi-warn'}`;
-  document.getElementById('subResConfidence').textContent = `Confidence: ${(an.classification.confidence * 100).toFixed(1)}% (statistical context only)`;
+  document.getElementById('subResConfidence').textContent = `Confidence: ${an.classification?.confidence != null ? (an.classification.confidence * 100).toFixed(1) + '%' : '–'} (statistical context only)`;
 
   if (isUnreliableAnomaly) {
     document.getElementById('valResAnomaly').textContent = 'Insufficient data';
     document.getElementById('cardResAnomaly').className = 'kpi-card kpi-warn';
     document.getElementById('subResAnomalyScore').textContent = 'Unreliable due to >2 missing inputs';
   } else {
-    document.getElementById('valResAnomaly').textContent = isAnomaly ? `Anomaly (${an.anomaly_detection.severity})` : 'Normal Pattern';
+    document.getElementById('valResAnomaly').textContent = an.anomaly_detection?.is_anomaly == null ? '–' : (isAnomaly ? `Anomaly (${an.anomaly_detection.severity || '–'})` : 'Normal Pattern');
     document.getElementById('cardResAnomaly').className = `kpi-card ${isAnomaly ? 'kpi-warn' : 'kpi-good'}`;
-    document.getElementById('subResAnomalyScore').textContent = `Percentile: ${(an.anomaly_detection.anomaly_score * 100).toFixed(1)}% (${an.anomaly_detection.agreement || 'neither'})`;
+    document.getElementById('subResAnomalyScore').textContent = `Percentile: ${an.anomaly_detection?.anomaly_score != null ? (an.anomaly_detection.anomaly_score * 100).toFixed(1) + '%' : '–'} (${an.anomaly_detection?.agreement || '–'})`;
   }
 
   // Populate model test performance & dataset caveat from AppState.modelInfo
   const testMetrics = AppState.modelInfo?.metrics?.classification?.test;
   const aucEl = document.getElementById('valModelPerfAuc');
   const perfDetEl = document.getElementById('subModelPerfDetail');
-  if (testMetrics && aucEl && perfDetEl) {
-    const roc = testMetrics.roc_auc != null ? Number(testMetrics.roc_auc).toFixed(2) : '–';
-    const recVal = testMetrics.at_0_5?.recall ?? testMetrics['at_0.5']?.recall;
-    const rec = recVal != null ? Number(recVal).toFixed(2) : '–';
-    const maj = testMetrics.majority_class_accuracy_baseline != null
-      ? `${Math.round(Number(testMetrics.majority_class_accuracy_baseline) * 100)}%`
-      : '–';
-    aucEl.textContent = `ROC-AUC ${roc}`;
-    perfDetEl.textContent = `Recall ${rec} @ 0.5 | Majority baseline ${maj}`;
+  if (aucEl && perfDetEl) {
+    if (testMetrics) {
+      const roc = testMetrics.roc_auc != null ? Number(testMetrics.roc_auc).toFixed(2) : '–';
+      const recVal = testMetrics.at_0_5?.recall ?? testMetrics['at_0.5']?.recall;
+      const rec = recVal != null ? Number(recVal).toFixed(2) : '–';
+      const maj = testMetrics.majority_class_accuracy_baseline != null
+        ? `${Math.round(Number(testMetrics.majority_class_accuracy_baseline) * 100)}%`
+        : '–';
+      aucEl.textContent = `ROC-AUC ${roc}`;
+      perfDetEl.textContent = `Recall ${rec} @ 0.5 | Majority baseline ${maj}`;
+    } else {
+      aucEl.textContent = 'ROC-AUC –';
+      perfDetEl.textContent = 'Recall – | Majority baseline –';
+    }
   }
   const provEl = document.getElementById('dataProvenanceNotice');
   const caveats = AppState.modelInfo?.dataset?.caveats;
@@ -2112,8 +2116,8 @@ function displayAnalysisResults(data) {
       ? `weak & exploratory; silhouette ${Number(silVal).toFixed(3)}`
       : `silhouette ${Number(silVal).toFixed(3)}`)
     : 'exploratory clustering';
-  document.getElementById('valResCluster').textContent = `PC1: ${an.pca.pc1.toFixed(2)} | PC2: ${an.pca.pc2.toFixed(2)}`;
-  document.getElementById('subResPCA').textContent = `Cluster ${an.clustering.cluster_id} (${clustQualityTxt})`;
+  document.getElementById('valResCluster').textContent = `PC1: ${an.pca?.pc1 != null ? Number(an.pca.pc1).toFixed(2) : '–'} | PC2: ${an.pca?.pc2 != null ? Number(an.pca.pc2).toFixed(2) : '–'}`;
+  document.getElementById('subResPCA').textContent = `Cluster ${an.clustering?.cluster_id != null ? an.clustering.cluster_id : '–'} (${clustQualityTxt})`;
 
   document.getElementById('valResPriority').textContent = data.investigation.priority;
   document.getElementById('cardResPriority').className = `kpi-card ${data.investigation.priority === 'Critical' ? 'kpi-bad' : data.investigation.priority === 'High' ? 'kpi-warn' : 'kpi-teal'}`;
@@ -2228,9 +2232,9 @@ function displayBatchResults(data) {
     const isAnomaly = r.analysis.anomaly_detection.is_anomaly;
     return `<tr>
       <td><strong>${r.sample_id}</strong></td>
-      <td><span class="badge ${isPotable ? 'badge-good' : 'badge-poor'}">${r.analysis.classification.predicted_label}</span></td>
-      <td><span class="badge ${isAnomaly ? 'badge-warn' : 'badge-good'}">${isAnomaly ? 'Anomaly' : 'Normal'}</span></td>
-      <td>Cluster ${r.analysis.clustering.cluster_id}</td>
+      <td><span class="badge ${isPotable ? 'badge-good' : 'badge-poor'}">${r.analysis.classification?.predicted_label || '–'}</span></td>
+      <td><span class="badge ${isAnomaly ? 'badge-warn' : 'badge-good'}">${r.analysis.anomaly_detection?.is_anomaly == null ? '–' : (isAnomaly ? 'Anomaly' : 'Normal')}</span></td>
+      <td>Cluster ${r.analysis.clustering?.cluster_id != null ? r.analysis.clustering.cluster_id : '–'}</td>
       <td>${r.analysis.safety_assessment.status === 'NORMAL' ? 'No BIS concern (not a safety certificate)' : r.analysis.safety_assessment.status.replace(/_/g, ' ')}</td>
       <td><strong>${r.matrix_cell}</strong></td>
       <td><button class="btn btn-secondary btn-sm" onclick='viewBatchSampleDetail(${JSON.stringify(r)})'>Inspect</button></td>
@@ -2258,8 +2262,8 @@ async function loadBrowseSamples(query = '') {
       const isPotable = s.potability_ground_truth === 1;
       return `<tr>
         <td><strong>${s.sample_code}</strong></td>
-        <td>${s.district_name || '–'}</td>
-        <td>${s.source_label || s.source_key || '–'}</td>
+        <td>${esc(s.district_name || '–')}</td>
+        <td>${esc(s.source_label || s.source_key || '–')}</td>
         <td>${s.sampling_date ? s.sampling_date.split('T')[0] : '–'}</td>
         <td>${s.pH ?? '–'}</td>
         <td>${s.Hardness_mgL ?? '–'}</td>
@@ -2295,11 +2299,11 @@ window.loadSampleToScreening = function(s) {
    ========================================================================== */
 function setupRestorationEvents() {
   document.getElementById('btnRegisterRestoration')?.addEventListener('click', () => {
-    document.getElementById('modalRegisterProject').style.display = 'flex';
+    openModal('modalRegisterProject');
   });
 
   document.getElementById('btnAddRestoMeasurement')?.addEventListener('click', () => {
-    document.getElementById('modalAddMeasurement').style.display = 'flex';
+    openModal('modalAddMeasurement');
   });
 
   document.getElementById('formRegisterRestoration')?.addEventListener('submit', async (e) => {
@@ -2338,7 +2342,7 @@ function setupRestorationEvents() {
       });
       const data = await res.json();
       if (data.success) {
-        document.getElementById('modalRegisterProject').style.display = 'none';
+        closeModal('modalRegisterProject');
         loadRestorationProjects();
         alert("Restoration activity successfully registered!");
       }
@@ -2375,7 +2379,7 @@ function setupRestorationEvents() {
       });
       const data = await res.json();
       if (data.success) {
-        document.getElementById('modalAddMeasurement').style.display = 'none';
+        closeModal('modalAddMeasurement');
         loadProjectDetails(projectId);
         loadAlerts();
         alert(`Measurement recorded! ${data.alerts_triggered} alert(s) generated.`);
@@ -2398,8 +2402,8 @@ async function loadRestorationProjects() {
       tbody.innerHTML = AppState.restorationProjects.map(p => `
         <tr>
           <td><strong>${p.project_code}</strong></td>
-          <td>${p.water_body_name}</td>
-          <td>${p.district_name || '–'}</td>
+          <td>${esc(p.water_body_name)}</td>
+          <td>${esc(p.district_name || '–')}</td>
           <td>${p.treatment_approach}</td>
           <td>${p.start_date ? p.start_date.split('T')[0] : '–'}</td>
           <td><span class="badge ${p.restoration_status === 'Improving' || p.restoration_status === 'Target Met' ? 'badge-good' : p.restoration_status === 'Deteriorating' ? 'badge-poor' : p.restoration_status === 'Stable' ? 'badge-teal' : 'badge-neutral'}">${p.restoration_status}</span></td>
@@ -2697,7 +2701,7 @@ window.openEditProjectModal = function(projectId) {
   document.getElementById('editProjAgency').value = p.lead_agency || '';
   document.getElementById('editProjTargetDate').value = p.target_completion_date ? p.target_completion_date.split('T')[0] : '';
   document.getElementById('editProjNotes').value = p.notes || '';
-  document.getElementById('modalEditProject').style.display = 'flex';
+  openModal('modalEditProject');
 };
 
 window.confirmDeleteProject = function(projectId, name) {
@@ -3463,7 +3467,7 @@ function setupCleaningEvents() {
         alert(data.error || "Failed to update project status.");
         return;
       }
-      document.getElementById('modalUpdateStatus').style.display = 'none';
+      closeModal('modalUpdateStatus');
       alert(data.message || "Project status successfully updated!");
       loadCleaningInProgress();
       loadLeaderboard();
@@ -3573,7 +3577,7 @@ window.openUpdateStatusModal = function(p) {
     document.getElementById('updateNextDate').value = p.next_monitoring_date.split('T')[0];
   }
   document.getElementById('updateStatusNotes').value = p.notes || '';
-  document.getElementById('modalUpdateStatus').style.display = 'flex';
+  openModal('modalUpdateStatus');
 };
 
 /* ==========================================================================
@@ -3756,7 +3760,7 @@ function renderDailyTable(milestones) {
   }
 
   const eng = isEngineer();
-  const activeProjId = document.getElementById('selectDailyProject')?.value || AppState.activeProjectId;
+  const activeProjId = document.getElementById('dailyProjectSelect')?.value || AppState.activeProjectId;
   AppState._lastDailyMilestones = milestones;
 
   tbody.innerHTML = milestones.map(m => {
@@ -3780,8 +3784,8 @@ function renderDailyTable(milestones) {
 
     return `
       <tr>
-        <td><strong>${m.day_label}</strong><br/><span style="font-size:11.5px; color:var(--text-muted);">${dateStr}</span></td>
-        <td>${m.milestone_name}${recBy}</td>
+        <td><strong>${esc(m.day_label)}</strong><br/><span style="font-size:11.5px; color:var(--text-muted);">${dateStr}</span></td>
+        <td>${esc(m.milestone_name)}${recBy}</td>
         <td>${fmtDelta(m.parameters.pH, m.deltas.pH)}</td>
         <td>${fmtDelta(m.parameters.Turbidity_NTU, m.deltas.Turbidity_NTU)}</td>
         <td>${fmtDelta(m.parameters.TDS_mgL, m.deltas.TDS_mgL)}</td>
@@ -3810,7 +3814,7 @@ window.openEditMeasurementModal = function(projectId, measId) {
   document.getElementById('editM_Chloramines').value = m.parameters?.Chloramines_mgL ?? '';
   document.getElementById('editM_Sulfate').value = m.parameters?.Sulfate_mgL ?? '';
   document.getElementById('editMNotes').value = m.analyst_notes || '';
-  document.getElementById('modalEditMeasurement').style.display = 'flex';
+  openModal('modalEditMeasurement');
 };
 
 window.confirmDeleteMeasurement = function(projectId, measId, name) {
@@ -3833,7 +3837,7 @@ window.confirmDeleteMeasurement = function(projectId, measId, name) {
    ========================================================================== */
 function setupActivityLogEvents() {
   document.getElementById('btnOpenLogActivityModal')?.addEventListener('click', () => {
-    document.getElementById('modalLogActivity').style.display = 'flex';
+    openModal('modalLogActivity');
   });
 
   document.getElementById('formLogActivity')?.addEventListener('submit', async (e) => {
@@ -3859,7 +3863,7 @@ function setupActivityLogEvents() {
         alert(data.error || "Failed to log activity.");
         return;
       }
-      document.getElementById('modalLogActivity').style.display = 'none';
+      closeModal('modalLogActivity');
       alert("Intervention activity logged successfully!");
       loadProjectActivities(projectId);
     } catch (err) {
@@ -3944,7 +3948,7 @@ async function loadReports() {
       tbody.innerHTML = data.restoration_projects.map(p => `
         <tr>
           <td><strong>${p.project_code}</strong></td>
-          <td>${p.water_body_name}</td>
+          <td>${esc(p.water_body_name)}</td>
           <td>${p.overall_progress_pct}%</td>
           <td><span class="badge ${p.restoration_status === 'Improving' ? 'badge-good' : (p.restoration_status === 'Deteriorating' ? 'badge-poor' : 'badge-teal')}">${p.restoration_status}</span></td>
           <td style="font-size:12px; color:var(--text-muted);">${p.treatment_approach}</td>
@@ -3955,3 +3959,66 @@ async function loadReports() {
     console.error("Failed to load reports summary:", err);
   }
 }
+
+// Accessible modal open/close helpers with focus return and Tab focus trap
+let _lastModalTrigger = null;
+let _lastActivatedEl = null;
+const FOCUSABLE_SEL = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target?.closest?.('button, a');
+  if (el) _lastActivatedEl = el;
+}, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const el = e.target?.closest?.('button, a');
+    if (el) _lastActivatedEl = el;
+  }
+}, true);
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  const active = document.activeElement;
+  _lastModalTrigger = (active && active !== document.body) ? active : _lastActivatedEl;
+  modal.style.display = 'flex';
+  const focusables = Array.from(modal.querySelectorAll(FOCUSABLE_SEL)).filter((el) => el.offsetParent !== null);
+  if (focusables.length > 0) focusables[0].focus();
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.style.display = 'none';
+  if (_lastModalTrigger && typeof _lastModalTrigger.focus === 'function') {
+    _lastModalTrigger.focus();
+  }
+  _lastModalTrigger = null;
+}
+
+window.openModal = openModal;
+window.closeModal = closeModal;
+
+document.addEventListener('keydown', (e) => {
+  const openModals = Array.from(document.querySelectorAll('.modal-overlay')).filter(
+    (m) => m.style.display && m.style.display !== 'none'
+  );
+  if (openModals.length === 0) return;
+  const activeModal = openModals[openModals.length - 1];
+  if (e.key === 'Escape') {
+    closeModal(activeModal.id);
+    return;
+  }
+  if (e.key === 'Tab') {
+    const focusables = Array.from(activeModal.querySelectorAll(FOCUSABLE_SEL)).filter((el) => el.offsetParent !== null);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});

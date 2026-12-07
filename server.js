@@ -103,7 +103,10 @@ ensureDatabaseReady()
       console.log("====================================================");
       console.log("FluvioIntel Water Intelligence & Restoration API");
       console.log(`Server running at: http://localhost:${PORT}`);
-      console.log(`Connected ML Engine at: ${config.mlUrl}`);
+      console.log(`Connected ML Engine at: ${config.mlBaseUrl || "(not configured)"}`);
+      if (!config.mlBaseUrl) {
+        console.warn("[WARN] ML service URL is not configured (set EXTERNAL_ML_URL)");
+      }
       console.log(`Database connected: ${process.env.DB_NAME || "water_checker"}`);
       console.log("====================================================");
     });

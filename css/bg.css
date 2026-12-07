@@ -1,17 +1,14 @@
-/* Particle-field page background + glass treatment for the existing UI. */
+/* Static image page background + glass treatment for the existing UI. */
 .bg-field {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: #000;
+  background-color: #000;
+  background-image: url("../images/bg.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
   pointer-events: none;
-}
-.bg-field canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 body { background-color: #000; }

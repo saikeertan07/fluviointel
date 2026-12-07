@@ -11,14 +11,14 @@
   <meta name="theme-color" content="#080f1d" />
 
   <!-- Canonical & Favicon -->
-  <link rel="canonical" href="http://localhost:3000/" />
+  <link rel="canonical" href="/" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
   <!-- Open Graph / Social Meta -->
   <meta property="og:title" content="FluvioIntel — Environmental Water Intelligence &amp; Restoration" />
   <meta property="og:description" content="State-level water quality classification, anomaly screening, and restoration monitoring across all 33 Telangana districts." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="http://localhost:3000/" />
+  <meta property="og:url" content="/" />
   <meta property="og:image" content="/favicon.svg" />
 
   <!-- Leaflet CSS -->
@@ -27,17 +27,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Custom Design System Styles -->
   <link rel="stylesheet" href="css/styles.css" />
-  <!-- Particle-field background (Three.js r158, served from node_modules) -->
+  <!-- Static image page background -->
   <link rel="stylesheet" href="css/bg.css" />
-  <script type="importmap">
-    { "imports": {
-        "three": "/node_modules/three/build/three.module.js",
-        "three/examples/jsm/": "/node_modules/three/examples/jsm/"
-    } }
-  </script>
 </head>
 <body>
-  <div class="bg-field" aria-hidden="true"><canvas id="bg-canvas"></canvas></div>
+  <div class="bg-field" aria-hidden="true"></div>
   <div class="app-container">
     <!-- TOP NAVIGATION BAR (FLOATING ISLAND) -->
     <header class="app-navbar">
@@ -230,18 +224,22 @@
       </nav>
 
       <div class="navbar-actions">
-        <button class="nav-icon-btn" id="navBtnSearch" title="Quick Search &amp; Explorer" aria-label="Search">
+        <button type="button" class="nav-icon-btn" id="navBtnSearch" title="Quick Search &amp; Explorer" aria-label="Search">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
-        <button class="nav-icon-btn" id="btnThemeToggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">
+        <div class="health-pill" aria-live="polite" title="System Health Status">
+          <span class="status-dot" id="systemHealthDot"></span>
+          <span id="systemHealthText">Checking…</span>
+        </div>
+        <button type="button" class="nav-icon-btn" id="btnThemeToggle" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <button class="nav-icon-btn" id="navBtnNotifications" title="Deterioration Alerts" aria-label="Notifications">
+        <button type="button" class="nav-icon-btn" id="navBtnNotifications" title="Deterioration Alerts" aria-label="Notifications">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
@@ -249,7 +247,7 @@
           <span class="nav-badge" id="navAlertBadge">1</span>
         </button>
         <div class="nav-profile-container">
-          <button class="nav-profile-btn" id="navUserProfile" title="Account &amp; Role" aria-label="User Account">
+          <button type="button" class="nav-profile-btn" id="navUserProfile" title="Account &amp; Role" aria-label="User Account">
             <span class="nav-avatar" id="navAvatar">FI</span>
             <span class="dropdown-chevron">▾</span>
           </button>
@@ -284,9 +282,9 @@
             </a>
           </div>
         </div>
-        <select id="assignedDistrictSelect" class="role-select" style="display:none;max-width:155px;padding:5px 10px;border-radius:999px;border:1px solid rgba(59,130,246,0.45);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;text-overflow:ellipsis;" title="Select Assigned District"></select>
-        <select id="assignedProjectSelect" class="role-select" style="display:none;max-width:170px;padding:5px 10px;border-radius:999px;border:1px solid rgba(16,185,129,0.45);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;text-overflow:ellipsis;" title="Select Assigned Project"></select>
-        <button class="navbar-mobile-toggle" id="navMobileToggle" aria-label="Toggle navigation menu">
+        <select id="assignedDistrictSelect" class="role-select" style="display:none;max-width:130px;height:30px;padding:3px 8px;border-radius:999px;border:1px solid rgba(59,130,246,0.45);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="Select Assigned District"></select>
+        <select id="assignedProjectSelect" class="role-select" style="display:none;max-width:135px;height:30px;padding:3px 8px;border-radius:999px;border:1px solid rgba(16,185,129,0.45);background:rgba(15,23,42,0.85);color:#e2e8f0;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="Select Assigned Project"></select>
+        <button type="button" class="navbar-mobile-toggle" id="navMobileToggle" aria-label="Toggle navigation menu">
           <span></span>
           <span></span>
           <span></span>
@@ -507,9 +505,9 @@
 
               <!-- Tabs within Station Profile -->
               <div style="display:flex; gap:10px; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:16px;">
-                <button class="btn btn-primary btn-sm" id="btnWbTabSamples" aria-label="View recorded chemical samples for this station">Recorded Chemical Samples</button>
-                <button class="btn btn-secondary btn-sm" id="btnWbTabStats" aria-label="View parametric baseline statistics for this station">Parametric Baseline Stats</button>
-                <button class="btn btn-secondary btn-sm" id="btnWbTabRestoration" aria-label="View restoration history for this station">Restoration History</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnWbTabSamples" aria-label="View recorded chemical samples for this station">Recorded Chemical Samples</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnWbTabStats" aria-label="View parametric baseline statistics for this station">Parametric Baseline Stats</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnWbTabRestoration" aria-label="View restoration history for this station">Restoration History</button>
               </div>
 
               <!-- WB Tab 1: Recorded Samples -->
@@ -709,9 +707,9 @@
         <section class="tab-pane" id="tab-sample-analysis">
           <!-- Sub Navigation Tabs for Individual vs Bulk -->
           <div style="display:flex; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:12px;">
-            <button class="btn btn-primary" id="btnModeIndividual" aria-label="Switch to individual sample testing mode">Individual Sample Testing</button>
-            <button class="btn btn-secondary" id="btnModeBulk" aria-label="Switch to bulk CSV batch screening mode">Bulk Batch Screening (CSV)</button>
-            <button class="btn btn-secondary" id="btnModeBrowse" aria-label="Switch to browse recorded samples mode">Browse Recorded Samples</button>
+            <button type="button" class="btn btn-primary" id="btnModeIndividual" aria-label="Switch to individual sample testing mode">Individual Sample Testing</button>
+            <button type="button" class="btn btn-secondary" id="btnModeBulk" aria-label="Switch to bulk CSV batch screening mode">Bulk Batch Screening (CSV)</button>
+            <button type="button" class="btn btn-secondary" id="btnModeBrowse" aria-label="Switch to browse recorded samples mode">Browse Recorded Samples</button>
           </div>
 
           <!-- INDIVIDUAL SAMPLE TESTING PANEL -->
@@ -936,21 +934,21 @@
                   <p>Upload a CSV file containing multiple sample rows for batch classification, anomaly filtering, and report generation.</p>
                 </div>
                 <div>
-                  <button class="btn btn-secondary btn-sm" id="btnDownloadSampleCsv" aria-label="Download CSV template for batch upload">Download Template CSV</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadSampleCsv" aria-label="Download CSV template for batch upload">Download Template CSV</button>
                 </div>
               </div>
 
               <div style="padding:24px; border:2px dashed var(--border-subtle); border-radius:var(--radius-md); text-align:center; background:#f8fafc;">
                 <p style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Select or drag &amp; drop a <code>.csv</code> file containing water measurements</p>
                 <input type="file" id="inputCsvFile" accept=".csv" aria-label="Select CSV file for batch upload" style="display:none;" />
-                <button class="btn btn-primary" aria-label="Select CSV file for batch upload" onclick="document.getElementById('inputCsvFile').click();">
+                <button type="button" class="btn btn-primary" aria-label="Select CSV file for batch upload" onclick="document.getElementById('inputCsvFile').click();">
                   <span>📁</span> Browse CSV File
                 </button>
                 <span id="labelSelectedFileName" style="margin-left:12px; font-size:13px; color:var(--text-muted);">No file selected</span>
               </div>
 
               <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-                <button class="btn btn-teal" id="btnExecuteBatch" aria-label="Execute batch water quality screening" disabled>
+                <button type="button" class="btn btn-teal" id="btnExecuteBatch" aria-label="Execute batch water quality screening" disabled>
                   <span>⚡</span> Process Batch Analysis
                 </button>
               </div>
@@ -1002,7 +1000,7 @@
                 </div>
                 <div style="display:flex; gap:10px;">
                   <input type="text" id="searchSampleInput" class="form-control" aria-label="Search samples by ID" placeholder="Search Sample ID..." style="width:200px;" />
-                  <button class="btn btn-secondary btn-sm" id="btnFilterSamples" aria-label="Apply sample search filter">Search</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnFilterSamples" aria-label="Apply sample search filter">Search</button>
                 </div>
               </div>
 
@@ -1498,19 +1496,19 @@
 
           <!-- Sub-Tabs Navigation for Leaderboard -->
           <div class="sub-tabs-bar">
-            <button class="sub-tab-btn active" data-subtab="top-improved" id="subtabTopImproved" aria-label="Show top improved water bodies">
+            <button type="button" class="sub-tab-btn active" data-subtab="top-improved" id="subtabTopImproved" aria-label="Show top improved water bodies">
               <span>🏆</span> Top 10 Most Improved
             </button>
-            <button class="sub-tab-btn" data-subtab="deteriorating" id="subtabDeteriorating" aria-label="Show deteriorating water bodies">
+            <button type="button" class="sub-tab-btn" data-subtab="deteriorating" id="subtabDeteriorating" aria-label="Show deteriorating water bodies">
               <span>⚠️</span> Top 10 Deteriorating
             </button>
-            <button class="sub-tab-btn" data-subtab="active-restoration" id="subtabActive" aria-label="Show water bodies under active restoration">
+            <button type="button" class="sub-tab-btn" data-subtab="active-restoration" id="subtabActive" aria-label="Show water bodies under active restoration">
               <span>⚡</span> Active Restoration Sites
             </button>
-            <button class="sub-tab-btn" data-subtab="highest-progress" id="subtabProgress" aria-label="Show water bodies with highest restoration progress">
+            <button type="button" class="sub-tab-btn" data-subtab="highest-progress" id="subtabProgress" aria-label="Show water bodies with highest restoration progress">
               <span>📈</span> Highest Restoration Progress
             </button>
-            <button class="sub-tab-btn" data-subtab="urgent-attention" id="subtabUrgent" aria-label="Show water bodies requiring urgent attention">
+            <button type="button" class="sub-tab-btn" data-subtab="urgent-attention" id="subtabUrgent" aria-label="Show water bodies requiring urgent attention">
               <span>🚨</span> Urgent Attention Required
             </button>
           </div>
@@ -1557,7 +1555,7 @@
                 <h3>Cleaning In Progress Monitoring Dashboard</h3>
                 <p>Real-time oversight of active environmental remediation initiatives, treatment schedules, and compliance targets.</p>
               </div>
-              <button class="btn btn-primary btn-sm" id="btnRegisterNewFromCleaning" aria-label="Register a new restoration project">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRegisterNewFromCleaning" aria-label="Register a new restoration project">
                 <span>+</span> Launch Restoration Initiative
               </button>
             </div>
@@ -1604,9 +1602,9 @@
                 <h3>Day-by-Day Water Quality Improvement Tracking</h3>
                 <p>Chronological multi-milestone evolution analysis (Day 1 &rarr; Day 5+) showing parameter trends, target thresholds, and deltas.</p>
               </div>
-              <div style="display:flex; gap:12px; align-items:center;">
-                <label style="font-size:13px; font-weight:600; color:var(--navy-900);">Select Project:</label>
-                <select id="dailyProjectSelect" class="form-control" aria-label="Select restoration project" style="width:320px;"></select>
+              <div class="daily-project-row">
+                <label for="dailyProjectSelect" style="font-size:13px; font-weight:600; color:var(--navy-900);">Select Project:</label>
+                <select id="dailyProjectSelect" class="form-control daily-project-select" aria-label="Select restoration project"></select>
               </div>
             </div>
 
@@ -1706,7 +1704,7 @@
                 <h3>Smart Water Restoration Intelligence</h3>
                 <p>Register, track chemical parameter evolution across all 9 parameters, and evaluate restoration efficacy over time.</p>
               </div>
-              <button class="btn btn-primary btn-sm" id="btnRegisterRestoration" aria-label="Open register new restoration project form">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRegisterRestoration" aria-label="Open register new restoration project form">
                 <span>+</span> Register Restoration Project
               </button>
             </div>
@@ -1737,7 +1735,7 @@
                 <p id="viewProjApproach">Diffused Aeration, Bio-remediation &amp; Floating Wetlands</p>
               </div>
               <div>
-                <button class="btn btn-teal btn-sm" id="btnAddRestoMeasurement" aria-label="Add a monitoring measurement to this restoration project">
+                <button type="button" class="btn btn-teal btn-sm" id="btnAddRestoMeasurement" aria-label="Add a monitoring measurement to this restoration project">
                   <span>+</span> Upload Monitoring Reading
                 </button>
               </div>
@@ -1822,7 +1820,7 @@
                   <h4 style="font-size:15px; color:var(--navy-900); font-weight:700;">Intervention &amp; Cleaning Activity Log</h4>
                   <p style="font-size:12.5px; color:var(--text-muted);">Documented field engineering interventions, jar tests, and maintenance operations.</p>
                 </div>
-                <button class="btn btn-primary btn-sm" id="btnOpenLogActivityModal" aria-label="Log a restoration intervention activity">
+                <button type="button" class="btn btn-primary btn-sm" id="btnOpenLogActivityModal" aria-label="Log a restoration intervention activity">
                   <span>+</span> Log Field Intervention
                 </button>
               </div>
@@ -1878,7 +1876,7 @@
                 <h3>Consolidated Environmental &amp; Restoration Intelligence Report</h3>
                 <p>Exportable scientific assessment suitable for stakeholders, engineers, and academic demonstrations</p>
               </div>
-              <button class="btn btn-primary" aria-label="Print or export analytical report as PDF" onclick="window.print();">
+              <button type="button" class="btn btn-primary" aria-label="Print or export analytical report as PDF" onclick="window.print();">
                 <span>🖨️</span> Print / Save as PDF
               </button>
             </div>
@@ -1937,11 +1935,11 @@
   </div>
 
   <!-- MODAL: REGISTER RESTORATION PROJECT -->
-  <div class="modal-overlay" id="modalRegisterProject" style="display:none;">
+  <div class="modal-overlay" id="modalRegisterProject" role="dialog" aria-modal="true" aria-labelledby="modalRegisterProjectTitle" style="display:none;">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Register Monitoring Location Restoration Project</h3>
-        <button class="close-btn" aria-label="Close register project modal" onclick="document.getElementById('modalRegisterProject').style.display='none';">&times;</button>
+        <h3 id="modalRegisterProjectTitle">Register Monitoring Location Restoration Project</h3>
+        <button type="button" class="close-btn" aria-label="Close register project modal" onclick="closeModal('modalRegisterProject');">&times;</button>
       </div>
       <form id="formRegisterRestoration">
         <div class="form-grid">
@@ -1973,7 +1971,7 @@
           </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" class="btn btn-secondary" aria-label="Cancel and close register project form" onclick="document.getElementById('modalRegisterProject').style.display='none';">Cancel</button>
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close register project form" onclick="closeModal('modalRegisterProject');">Cancel</button>
           <button type="submit" class="btn btn-primary" aria-label="Save new restoration project">Save Project</button>
         </div>
       </form>
@@ -1981,11 +1979,11 @@
   </div>
 
   <!-- MODAL: ADD RESTORATION MEASUREMENT -->
-  <div class="modal-overlay" id="modalAddMeasurement" style="display:none;">
+  <div class="modal-overlay" id="modalAddMeasurement" role="dialog" aria-modal="true" aria-labelledby="modalAddMeasurementTitle" style="display:none;">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Upload Restoration Monitoring Reading</h3>
-        <button class="close-btn" aria-label="Close add measurement modal" onclick="document.getElementById('modalAddMeasurement').style.display='none';">&times;</button>
+        <h3 id="modalAddMeasurementTitle">Upload Restoration Monitoring Reading</h3>
+        <button type="button" class="close-btn" aria-label="Close add measurement modal" onclick="closeModal('modalAddMeasurement');">&times;</button>
       </div>
       <form id="formAddRestoMeasurement">
         <div class="form-grid">
@@ -2014,7 +2012,7 @@
           <textarea class="form-control" id="mNotes" rows="2" placeholder="Describe mechanical aeration performance or biological clarity observations..."></textarea>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" class="btn btn-secondary" aria-label="Cancel and close measurement form" onclick="document.getElementById('modalAddMeasurement').style.display='none';">Cancel</button>
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close measurement form" onclick="closeModal('modalAddMeasurement');">Cancel</button>
           <button type="submit" class="btn btn-teal" aria-label="Record measurement and run deterioration alert check">Record Measurement &amp; Check Alerts</button>
         </div>
       </form>
@@ -2022,11 +2020,11 @@
   </div>
 
   <!-- MODAL: UPDATE PROJECT STATUS -->
-  <div class="modal-overlay" id="modalUpdateStatus" style="display:none;">
+  <div class="modal-overlay" id="modalUpdateStatus" role="dialog" aria-modal="true" aria-labelledby="modalUpdateStatusTitle" style="display:none;">
     <div class="modal-content" style="max-width:520px;">
       <div class="modal-header">
-        <h3>Update Restoration Project Status</h3>
-        <button class="close-btn" aria-label="Close update status modal" onclick="document.getElementById('modalUpdateStatus').style.display='none';">&times;</button>
+        <h3 id="modalUpdateStatusTitle">Update Restoration Project Status</h3>
+        <button type="button" class="close-btn" aria-label="Close update status modal" onclick="closeModal('modalUpdateStatus');">&times;</button>
       </div>
       <form id="formUpdateStatus">
         <input type="hidden" id="updateStatusProjectId" />
@@ -2055,7 +2053,7 @@
           <textarea class="form-control" id="updateStatusNotes" rows="3" placeholder="Provide reason for status transition or regulatory audit findings..."></textarea>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" class="btn btn-secondary" aria-label="Cancel and close update status form" onclick="document.getElementById('modalUpdateStatus').style.display='none';">Cancel</button>
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close update status form" onclick="closeModal('modalUpdateStatus');">Cancel</button>
           <button type="submit" class="btn btn-primary" aria-label="Save updated project status">Update Status</button>
         </div>
       </form>
@@ -2063,11 +2061,11 @@
   </div>
 
   <!-- MODAL: LOG RESTORATION INTERVENTION ACTIVITY -->
-  <div class="modal-overlay" id="modalLogActivity" style="display:none;">
+  <div class="modal-overlay" id="modalLogActivity" role="dialog" aria-modal="true" aria-labelledby="modalLogActivityTitle" style="display:none;">
     <div class="modal-content" style="max-width:600px;">
       <div class="modal-header">
-        <h3>Log Restoration / Treatment Intervention</h3>
-        <button class="close-btn" aria-label="Close log activity modal" onclick="document.getElementById('modalLogActivity').style.display='none';">&times;</button>
+        <h3 id="modalLogActivityTitle">Log Restoration / Treatment Intervention</h3>
+        <button type="button" class="close-btn" aria-label="Close log activity modal" onclick="closeModal('modalLogActivity');">&times;</button>
       </div>
       <form id="formLogActivity">
         <div class="form-grid">
@@ -2105,7 +2103,7 @@
           <input type="text" class="form-control" id="actOutcome" aria-label="Observed immediate outcome" placeholder="e.g. Floc settling velocity increased; turbidity dropped visibly" />
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" class="btn btn-secondary" aria-label="Cancel and close activity log form" onclick="document.getElementById('modalLogActivity').style.display='none';">Cancel</button>
+          <button type="button" class="btn btn-secondary" aria-label="Cancel and close activity log form" onclick="closeModal('modalLogActivity');">Cancel</button>
           <button type="submit" class="btn btn-teal" aria-label="Log the restoration intervention">Log Intervention</button>
         </div>
       </form>
@@ -2187,7 +2185,7 @@
     <div class="modal-content" style="max-width:560px;">
       <div class="modal-header">
         <h3>Edit Restoration Project</h3>
-        <button type="button" class="close-btn" aria-label="Close edit project modal" onclick="document.getElementById('modalEditProject').style.display='none';">&times;</button>
+        <button type="button" class="close-btn" aria-label="Close edit project modal" onclick="closeModal('modalEditProject');">&times;</button>
       </div>
       <form id="formEditProject">
         <input type="hidden" id="editProjectId" />
@@ -2214,7 +2212,7 @@
           <textarea class="form-control" id="editProjNotes" rows="2"></textarea>
         </div>
         <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalEditProject').style.display='none';">Cancel</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditProject');">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Changes</button>
         </div>
       </form>
@@ -2226,7 +2224,7 @@
     <div class="modal-content" style="max-width:600px;">
       <div class="modal-header">
         <h3>Edit Monitoring Measurement</h3>
-        <button type="button" class="close-btn" aria-label="Close edit measurement modal" onclick="document.getElementById('modalEditMeasurement').style.display='none';">&times;</button>
+        <button type="button" class="close-btn" aria-label="Close edit measurement modal" onclick="closeModal('modalEditMeasurement');">&times;</button>
       </div>
       <form id="formEditMeasurement">
         <input type="hidden" id="editMeasProjectId" />
@@ -2248,7 +2246,7 @@
           <textarea class="form-control" id="editMNotes" rows="2"></textarea>
         </div>
         <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalEditMeasurement').style.display='none';">Cancel</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditMeasurement');">Cancel</button>
           <button type="submit" class="btn btn-primary">Save &amp; Recompute</button>
         </div>
       </form>
@@ -2260,11 +2258,11 @@
     <div class="modal-content" style="max-width:440px;">
       <div class="modal-header">
         <h3 id="confirmDeleteTitle">Confirm Deletion</h3>
-        <button type="button" class="close-btn" aria-label="Close delete confirmation" onclick="document.getElementById('modalConfirmDelete').style.display='none';">&times;</button>
+        <button type="button" class="close-btn" aria-label="Close delete confirmation" onclick="closeModal('modalConfirmDelete');">&times;</button>
       </div>
       <p id="confirmDeleteMessage" style="font-size:13.5px; color:var(--text-main); margin-bottom:16px;"></p>
       <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalConfirmDelete').style.display='none';">Cancel</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalConfirmDelete');">Cancel</button>
         <button type="button" class="btn btn-primary" id="btnConfirmDeleteExecute" style="background:#e11d48; border-color:#e11d48;">Delete</button>
       </div>
     </div>
@@ -2275,6 +2273,5 @@
   <!-- Application Client Scripts -->
   <script src="js/helpers.js"></script>
   <script src="js/main.js"></script>
-  <script type="module" src="js/bg/background.js"></script>
 </body>
 </html>

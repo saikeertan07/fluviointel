@@ -19,8 +19,15 @@ const esc = (s) =>
         "'": "&#39;",
       })[c],
   );
+const SOURCES = {
+  Borewell: { label: "Borewell" },
+  Lake: { label: "Lake" },
+  Municipal_Tap: { label: "Municipal Tap" },
+  Reservoir: { label: "Reservoir" },
+  River: { label: "River (Krishna/Godavari)" },
+};
 const srcLabel = (key) =>
-  (SOURCES[key] || { label: key.replace(/_/g, " ") }).label;
+  (SOURCES[key] || { label: String(key || "").replace(/_/g, " ") }).label;
 const monthLabel = (ym) => {
   const [y, m] = ym.split("-");
   return (

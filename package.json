@@ -23,7 +23,6 @@
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "multer": "^2.5.0",
-    "mysql2": "^3.11.3",
-    "three": "0.158.0"
+    "mysql2": "^3.11.3"
   }
 }

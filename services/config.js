@@ -6,8 +6,8 @@ const standards = JSON.parse(fs.readFileSync(standardsPath, "utf8"));
 
 module.exports = {
   port: Number(process.env.PORT || 3000),
-  mlUrl: process.env.ML_URL || "http://127.0.0.1:5001",
-  mlTimeoutMs: Number(process.env.ML_TIMEOUT_MS || 20000),
+  mlBaseUrl: (process.env.EXTERNAL_ML_URL || process.env.ML_API_BASE || "").replace(/\/+$/, ""),
+  mlTimeoutMs: Number(process.env.ML_TIMEOUT_MS || 30000),
   maxBatch: Number(process.env.MAX_BATCH || 200),
   corsOrigin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : "*",
   standards,

@@ -12,24 +12,28 @@ module.exports = function createHealthRouter() {
    ========================================================================== */
 router.get("/api/health", async (_req, res) => {
   const t = Date.now();
+  let dbConnected = false;
   try {
     await pool.query("SELECT 1");
-    let mlHealth = null;
-    try {
-      mlHealth = await ml.health();
-    } catch (e) {
-      mlHealth = { reachable: false, error: e.message };
-    }
-    res.json({
-      status: "ok",
-      database: { connected: true, name: process.env.DB_NAME || "water_checker" },
-      ml_service: { reachable: !!(mlHealth && mlHealth.status === "ok"), latency_ms: Date.now() - t, ...mlHealth },
-      timestamp: new Date().toISOString()
-    });
+    dbConnected = true;
   } catch (err) {
-    console.error("GET /api/health error:", err);
-    res.status(500).json({ status: "error", message: "Health check encountered an internal failure." });
+    console.error("GET /api/health DB error:", err.message);
   }
+
+  let mlHealth = null;
+  try {
+    mlHealth = await ml.health();
+  } catch (e) {
+    mlHealth = { status: "down", error: e.message };
+  }
+  const mlReachable = !!(mlHealth && mlHealth.status === "ok");
+
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? "ok" : "error",
+    database: { connected: dbConnected, name: process.env.DB_NAME || "water_checker" },
+    ml_service: { reachable: mlReachable, latency_ms: Date.now() - t, ...mlHealth },
+    timestamp: new Date().toISOString()
+  });
 });
 
 router.get("/api/model-info", wrap(async (req, res) => {
