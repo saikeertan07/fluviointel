@@ -265,9 +265,6 @@
               <a class="profile-item profile-menu-item" data-role="State Head">State Head (All)</a>
             </div>
             <hr class="profile-divider">
-            <a class="profile-item" id="btnProfileAuth">
-              <span id="lblProfileAuth">Sign In / Register</span>
-            </a>
             <a class="profile-item" id="btnProfileScreenSample">
               Screen Water Sample
             </a>
@@ -276,9 +273,6 @@
             </a>
             <a class="profile-item" id="btnProfileViewAudit">
               Environmental Audit
-            </a>
-            <a class="profile-item" id="btnProfileSignOut" style="display:none; color:#e11d48;">
-              Sign Out
             </a>
           </div>
         </div>
@@ -307,31 +301,37 @@
           <!-- KPI Metrics Row -->
           <div class="kpi-grid">
             <div class="kpi-card">
+              <!-- KPI: Total Recorded Samples -->
               <span class="kpi-label">Total Recorded Samples</span>
               <span class="kpi-value" id="kpiTotalSamples">38,500</span>
               <span class="kpi-subtitle">Telangana Environmental Dataset</span>
             </div>
             <div class="kpi-card kpi-good">
+              <!-- KPI: Dataset Label: Potable (Historical) -->
               <span class="kpi-label">Dataset Label: Potable (Historical)</span>
               <span class="kpi-value" id="kpiGoodSamples">9,531</span>
               <span class="kpi-subtitle">24.8% dataset label (not BIS safety)</span>
             </div>
             <div class="kpi-card kpi-bad">
+              <!-- KPI: Dataset Label: Not Potable -->
               <span class="kpi-label">Dataset Label: Not Potable</span>
               <span class="kpi-value" id="kpiPoorSamples">28,969</span>
               <span class="kpi-subtitle">Majority-class dataset label</span>
             </div>
             <div class="kpi-card kpi-warn">
+              <!-- KPI: Statistical Anomalies (IF / LOF / RZ) -->
               <span class="kpi-label">Statistical Anomalies (IF / LOF / RZ)</span>
               <span class="kpi-value" id="kpiAnomalies">770</span>
               <span class="kpi-subtitle">Rarity flag only (not a safety violation)</span>
             </div>
             <div class="kpi-card kpi-teal">
+              <!-- KPI: Active Restorations -->
               <span class="kpi-label">Active Restorations</span>
               <span class="kpi-value" id="kpiRestorations">1</span>
               <span class="kpi-subtitle">Monitored Water Bodies</span>
             </div>
             <div class="kpi-card">
+              <!-- KPI: Districts Covered -->
               <span class="kpi-label">Districts Covered</span>
               <span class="kpi-value" id="kpiDistricts">33</span>
               <span class="kpi-subtitle">Across 5 Water Source Types</span>
@@ -342,6 +342,7 @@
           <div class="card" style="margin-top:20px; margin-bottom:20px; background:#f8fafc;">
             <div class="card-header" style="flex-wrap:wrap; gap:10px;">
               <div>
+                <!-- BOX: Screening Verdict Separation (Full Dataset) -->
                 <h3>Screening Verdict Separation (Full Dataset)</h3>
                 <p id="dashViewSubtitle">BIS-adjusted (permissible limits, systemic parameters excluded)</p>
               </div>
@@ -363,16 +364,19 @@
             </div>
             <div class="kpi-grid">
               <div class="kpi-card kpi-warn">
+                <!-- KPI: 1. ANOMALOUS (Statistical Rarity) -->
                 <span class="kpi-label">1. ANOMALOUS (Statistical Rarity)</span>
                 <span class="kpi-value" id="kpiDashAnomalous">–</span>
                 <span class="kpi-subtitle" id="subDashAnomalous">Unusual, no BIS limit exceeded</span>
               </div>
               <div class="kpi-card kpi-bad">
+                <!-- KPI: 2. CONFIRMED VIOLATION / CONCERN (Rule-Based) -->
                 <span class="kpi-label">2. CONFIRMED VIOLATION / CONCERN (Rule-Based)</span>
                 <span class="kpi-value" id="kpiDashViolations">–</span>
                 <span class="kpi-subtitle" id="subDashViolations">BIS IS 10500:2012 limit exceeded</span>
               </div>
               <div class="kpi-card kpi-good">
+                <!-- KPI: 3. No BIS concern (adjusted) -->
                 <span class="kpi-label" id="lblDashNormal">3. No BIS concern (adjusted)</span>
                 <span class="kpi-value" id="kpiDashNormal">–</span>
                 <span class="kpi-subtitle" id="subDashNormal">No permissible exceedance outside systemic params</span>
@@ -388,6 +392,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Water Quality Distribution -->
                   <h3>Water Quality Distribution</h3>
                   <p>Documented potability breakdown across state monitoring sites</p>
                 </div>
@@ -400,6 +405,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Water Source Types -->
                   <h3>Water Source Types</h3>
                   <p>Distribution of samples by extraction source</p>
                 </div>
@@ -415,6 +421,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: District-wise Quality & Potability -->
                   <h3>District-wise Quality &amp; Potability</h3>
                   <p>Comparing compliance and potability rates across top districts</p>
                 </div>
@@ -427,6 +434,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Historical Water Quality Trends (2023 - 2025) -->
                   <h3>Historical Water Quality Trends (2023 - 2025)</h3>
                   <p>Monthly potability and sample volume across all monitoring stations</p>
                 </div>
@@ -441,11 +449,13 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: State Chemical Parameter Averages -->
                 <h3>State Chemical Parameter Averages</h3>
                 <p>Mean recorded measurements vs BIS IS 10500:2012 permissible limits</p>
               </div>
             </div>
             <div class="table-responsive">
+              <!-- TABLE: tableParamAverages -->
               <table class="data-table" id="tableParamAverages">
                 <thead>
                   <tr>
@@ -469,6 +479,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: District Monitoring Station Profile -->
                 <h3>District Monitoring Station Profile</h3>
                 <p>Select any registered district-level monitoring station across Telangana to inspect recorded samples, chemical baseline statistics, ML assessment, and restoration status.</p>
               </div>
@@ -487,16 +498,19 @@
             <div id="wbProfileContainer" hidden>
               <div class="grid-3" style="margin-bottom:20px;">
                 <div class="card" style="background:#f8fafc;">
+                  <!-- KPI: Monitoring Station & Identifier -->
                   <span class="kpi-label">Monitoring Station &amp; Identifier</span>
                   <span class="kpi-value" id="wbHeaderName" style="font-size:18px; color:var(--navy-900);">–</span>
                   <span class="kpi-subtitle" id="wbHeaderCategory">Source Category: –</span>
                 </div>
                 <div class="card" style="background:#f8fafc;">
+                  <!-- KPI: District & Location Reference -->
                   <span class="kpi-label">District &amp; Location Reference</span>
                   <span class="kpi-value" id="wbHeaderDistrict" style="font-size:18px; color:var(--teal-600);">–</span>
                   <span class="kpi-subtitle" id="wbHeaderCoords">Approximate Reference Centroid: –</span>
                 </div>
                 <div class="card" style="background:#f8fafc;">
+                  <!-- KPI: Current Restoration Status -->
                   <span class="kpi-label">Current Restoration Status</span>
                   <span class="kpi-value" id="wbHeaderRestorationStatus" style="font-size:18px; color:var(--emerald-600);">–</span>
                   <span class="kpi-subtitle" id="wbHeaderSamplesCount">Samples: –</span>
@@ -512,8 +526,10 @@
 
               <!-- WB Tab 1: Recorded Samples -->
               <div id="wbSubPanelSamples">
+                <!-- BOX: Available Samples (Click to Screen in ML Lab) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Available Samples (Click to Screen in ML Lab)</h4>
                 <div class="table-responsive">
+                  <!-- TABLE: tableWbSamples -->
                   <table class="data-table" id="tableWbSamples">
                     <thead>
                       <tr>
@@ -534,8 +550,10 @@
 
               <!-- WB Tab 2: Baseline Stats -->
               <div id="wbSubPanelStats" hidden>
+                <!-- BOX: Chemical Parameter Baseline Statistics -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Chemical Parameter Baseline Statistics</h4>
                 <div class="table-responsive">
+                  <!-- TABLE: tableWbStats -->
                   <table class="data-table" id="tableWbStats">
                     <thead>
                       <tr>
@@ -567,6 +585,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Telangana Geographic District Explorer -->
                 <h3>Telangana Geographic District Explorer</h3>
                 <p>Interactive spatial view of districts, mandals, and monitored water sources</p>
               </div>
@@ -587,6 +606,7 @@
           <div class="card" id="districtAnalyticsCard" hidden>
             <div class="card-header">
               <div>
+                <!-- BOX: District Water Profile -->
                 <h3 id="selectedDistrictTitle">District Water Profile</h3>
                 <p id="selectedDistrictSub">Detailed statistics, chemical averages and monthly variations</p>
               </div>
@@ -594,11 +614,13 @@
 
             <div class="grid-2" style="margin-bottom:18px; align-items:stretch;">
               <div>
+                <!-- BOX: Satellite Imagery Preview -->
                 <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Satellite Imagery Preview</h4>
                 <div id="districtSatMap"></div>
               </div>
               <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
                 <div>
+                  <!-- BOX: Pinned Location & Spatial Context -->
                   <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Pinned Location &amp; Spatial Context</h4>
                   <div id="districtFacts" class="fact-grid"></div>
                 </div>
@@ -607,14 +629,17 @@
             </div>
             <div class="grid-2">
               <div>
+                <!-- BOX: Monthly Potability & Trend -->
                 <h4 style="font-size:14px; margin-bottom:12px; color:var(--navy-900);">Monthly Potability &amp; Trend</h4>
                 <div class="chart-container" style="height:260px;">
                   <canvas id="chartDistrictMonthly"></canvas>
                 </div>
               </div>
               <div>
+                <!-- BOX: Source Quality Breakdown -->
                 <h4 style="font-size:14px; margin-bottom:12px; color:var(--navy-900);">Source Quality Breakdown</h4>
                 <div class="table-responsive">
+                  <!-- TABLE: tableDistrictSources -->
                   <table class="data-table" id="tableDistrictSources">
                     <thead>
                       <tr>
@@ -632,11 +657,13 @@
             </div>
 
             <div id="districtAllParamsWrap" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-light);">
+              <!-- BOX: All 9 Water Quality Parameters (District Mean) -->
               <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">All 9 Water Quality Parameters (District Mean)</h4>
               <div id="districtAllParamsBox" class="fact-grid"></div>
             </div>
 
             <div id="districtSourceSamplesWrap" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-light); display:none;">
+              <!-- BOX: Source Samples -->
               <h4 id="districtSourceSamplesTitle" style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Source Samples</h4>
               <div class="table-responsive">
                 <table class="data-table">
@@ -665,6 +692,7 @@
               <div id="districtCleanNextBox" style="margin-bottom:14px;"></div>
               <div class="grid-2">
                 <div>
+                  <!-- BOX: Best (Cleanest) Water Bodies -->
                   <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Best (Cleanest) Water Bodies</h4>
                   <div class="table-responsive">
                     <table class="data-table">
@@ -681,6 +709,7 @@
                   </div>
                 </div>
                 <div>
+                  <!-- BOX: Dirty (Most Polluted) Water Bodies -->
                   <h4 style="font-size:14px; margin-bottom:10px; color:var(--navy-900);">Dirty (Most Polluted) Water Bodies</h4>
                   <div class="table-responsive">
                     <table class="data-table">
@@ -717,6 +746,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Individual Water Sample Chemical Input -->
                   <h3>Individual Water Sample Chemical Input</h3>
                   <p>Send 9 standard chemical parameters to the live Python ML inference engine</p>
                 </div>
@@ -727,6 +757,7 @@
                 </div>
               </div>
 
+              <!-- FORM: formSampleAnalysis -->
               <form id="formSampleAnalysis">
                 <div class="grid-2" style="margin-bottom:16px;">
                   <div class="form-group">
@@ -798,6 +829,7 @@
             <div id="analysisResultCard" class="card" style="margin-top:24px;" hidden>
               <div class="card-header">
                 <div>
+                  <!-- BOX: Sample Analysis Evaluation -->
                   <h3 id="resSampleTitle">Sample Analysis Evaluation</h3>
                   <p id="resSampleSub">Rule-based BIS IS 10500:2012 safety screening (primary) &amp; statistical context</p>
                 </div>
@@ -807,27 +839,32 @@
               <!-- PRIMARY RESULT: Rule-based BIS Safety Assessment -->
               <div id="primarySafetyCard" class="card" style="background:#f8fafc; border-left:4px solid var(--teal-600); margin-bottom:20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <!-- BOX: Primary Result: Rule-Based BIS IS 10500:2012 Safety Assessment -->
                   <h4 style="font-size:15px; font-weight:700; color:var(--navy-900); margin:0;">Primary Result: Rule-Based BIS IS 10500:2012 Safety Assessment</h4>
                   <span id="valSafetyBadge" class="badge badge-neutral">Pending</span>
                 </div>
                 <p id="valSafetyReason" style="font-size:13.5px; color:var(--text-main); margin-bottom:12px;"></p>
                 <div class="kpi-grid" style="margin-bottom:12px;">
                   <div class="kpi-card" id="cardResPriority">
+                    <!-- KPI: Investigation Priority -->
                     <span class="kpi-label">Investigation Priority</span>
                     <span class="kpi-value" id="valResPriority">Routine</span>
                     <span class="kpi-subtitle" id="subResPriority">No action required</span>
                   </div>
                   <div class="kpi-card">
+                    <!-- KPI: Confirmed Violations -->
                     <span class="kpi-label">Confirmed Violations</span>
                     <span class="kpi-value" id="valConfirmedCount">0</span>
                     <span class="kpi-subtitle">Accredited lab &amp; limit exceeded</span>
                   </div>
                   <div class="kpi-card">
+                    <!-- KPI: Potential Concerns -->
                     <span class="kpi-label">Potential Concerns</span>
                     <span class="kpi-value" id="valConcernsCount">0</span>
                     <span class="kpi-subtitle">Unconfirmed or screening triggers</span>
                   </div>
                   <div class="kpi-card">
+                    <!-- KPI: Within Limits / Not Eval -->
                     <span class="kpi-label">Within Limits / Not Eval</span>
                     <span class="kpi-value" id="valWithinCount">0</span>
                     <span class="kpi-subtitle" id="subNotEvalCount">0 not evaluated</span>
@@ -839,6 +876,7 @@
               <!-- SECONDARY PANEL: Statistical Context (Not a Safety Verdict) -->
               <div id="statisticalContextPanel" class="card" style="background:#fffbeb; border:1px solid #fde68a; margin-bottom:20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                  <!-- BOX: Statistical Context (Not a Safety Verdict) -->
                   <h4 style="font-size:14.5px; font-weight:700; color:#92400e; margin:0;">Statistical Context (Not a Safety Verdict)</h4>
                   <span class="badge badge-warn">Illustrative ML Layer Only</span>
                 </div>
@@ -850,21 +888,25 @@
 
                 <div class="kpi-grid" style="margin-bottom:16px;">
                   <div class="kpi-card" id="cardResClassification">
+                    <!-- KPI: Dataset Label Prediction (ML) -->
                     <span class="kpi-label">Dataset Label Prediction (ML)</span>
                     <span class="kpi-value" id="valResPotability">–</span>
                     <span class="kpi-subtitle" id="subResConfidence">Statistical context only</span>
                   </div>
                   <div class="kpi-card" id="cardResAnomaly">
+                    <!-- KPI: Statistical Anomaly (IF / LOF / Robust-Z) -->
                     <span class="kpi-label">Statistical Anomaly (IF / LOF / Robust-Z)</span>
                     <span class="kpi-value" id="valResAnomaly">Normal</span>
                     <span class="kpi-subtitle" id="subResAnomalyScore">Percentile: –</span>
                   </div>
                   <div class="kpi-card" id="cardResModelPerf">
+                    <!-- KPI: Model Test Performance -->
                     <span class="kpi-label">Model Test Performance</span>
                     <span class="kpi-value" id="valModelPerfAuc">–</span>
                     <span class="kpi-subtitle" id="subModelPerfDetail">Loading from /api/model-info...</span>
                   </div>
                   <div class="kpi-card" id="cardResCluster">
+                    <!-- KPI: PCA Projection (Weak Clustering) -->
                     <span class="kpi-label">PCA Projection (Weak Clustering)</span>
                     <span class="kpi-value" id="valResCluster">PC1 / PC2</span>
                     <span class="kpi-subtitle" id="subResPCA">PC1: – | PC2: –</span>
@@ -874,11 +916,13 @@
                 <!-- Explanation & Four-cell Matrix Block -->
                 <div class="grid-2">
                   <div class="card" style="background:#f8fafc;">
+                    <!-- BOX: Model Comparison (Supervised vs Anomaly) -->
                     <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Model Comparison (Supervised vs Anomaly)</h4>
                     <div id="matrixInsufficientBanner" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:var(--radius-sm); font-size:12px; margin-bottom:8px;"></div>
                     <div class="matrix-container" id="sampleMatrixContainer">
                       <div class="matrix-cell" id="cellNormalGood">
                         <div class="matrix-cell-header">
+                          <!-- BOX: Normal + Good -->
                           <h4>Normal + Good</h4>
                           <span class="badge badge-good">Statistical</span>
                         </div>
@@ -886,6 +930,7 @@
                       </div>
                       <div class="matrix-cell" id="cellAnomalyGood">
                         <div class="matrix-cell-header">
+                          <!-- BOX: Anomaly + Good -->
                           <h4>Anomaly + Good</h4>
                           <span class="badge badge-warn">Unusual Valid</span>
                         </div>
@@ -893,6 +938,7 @@
                       </div>
                       <div class="matrix-cell" id="cellNormalPoor">
                         <div class="matrix-cell-header">
+                          <!-- BOX: Normal + Poor -->
                           <h4>Normal + Poor</h4>
                           <span class="badge badge-poor">Common Pattern</span>
                         </div>
@@ -900,6 +946,7 @@
                       </div>
                       <div class="matrix-cell" id="cellAnomalyPoor">
                         <div class="matrix-cell-header">
+                          <!-- BOX: Anomaly + Poor -->
                           <h4>Anomaly + Poor</h4>
                           <span class="badge badge-critical">Outlier + Poor</span>
                         </div>
@@ -909,6 +956,7 @@
                   </div>
 
                   <div class="card" style="background:#f8fafc;">
+                    <!-- BOX: Chemical Parameter Feature Attribution (SHAP) -->
                     <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Chemical Parameter Feature Attribution (SHAP)</h4>
                     <div class="chart-container" style="height:260px;">
                       <canvas id="chartSampleShap"></canvas>
@@ -919,6 +967,7 @@
 
               <!-- Feature 2: Step-by-Step Treatment Procedures for this Sample -->
               <div style="margin-top:20px;">
+                <!-- BOX: Evidence-Based Smart Treatment Recommendations & Procedures -->
                 <h4 style="font-size:15px; font-weight:600; color:var(--navy-900); margin-bottom:12px;">Evidence-Based Smart Treatment Recommendations &amp; Procedures</h4>
                 <div id="sampleTreatmentsList" style="display:flex; flex-direction:column; gap:14px;"></div>
               </div>
@@ -930,6 +979,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Bulk Water Quality Screening (CSV Upload) -->
                   <h3>Bulk Water Quality Screening (CSV Upload)</h3>
                   <p>Upload a CSV file containing multiple sample rows for batch classification, anomaly filtering, and report generation.</p>
                 </div>
@@ -957,20 +1007,24 @@
               <div id="batchResultsContainer" style="margin-top:24px;" hidden>
                 <div class="kpi-grid" style="margin-bottom:16px;">
                   <div class="kpi-card">
+                    <!-- KPI: Processed Samples -->
                     <span class="kpi-label">Processed Samples</span>
                     <span class="kpi-value" id="batchKpiTotal">0</span>
                   </div>
                   <div class="kpi-card kpi-good">
+                    <!-- KPI: Potable Predicted -->
                     <span class="kpi-label">Potable Predicted</span>
                     <span class="kpi-value" id="batchKpiPotable">0</span>
                   </div>
                   <div class="kpi-card kpi-warn">
+                    <!-- KPI: Anomalies Flagged -->
                     <span class="kpi-label">Anomalies Flagged</span>
                     <span class="kpi-value" id="batchKpiAnomalies">0</span>
                   </div>
                 </div>
 
                 <div class="table-responsive">
+                  <!-- TABLE: tableBatchResults -->
                   <table class="data-table" id="tableBatchResults">
                     <thead>
                       <tr>
@@ -995,6 +1049,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Dataset Water Quality Samples -->
                   <h3>Dataset Water Quality Samples</h3>
                   <p>Browse recorded chemical samples from state sensor networks and field sampling</p>
                 </div>
@@ -1005,6 +1060,7 @@
               </div>
 
               <div class="table-responsive">
+                <!-- TABLE: tableBrowseSamples -->
                 <table class="data-table" id="tableBrowseSamples">
                   <thead>
                     <tr>
@@ -1034,6 +1090,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Intelligent Water Treatment Procedure Engine -->
                 <h3>Intelligent Water Treatment Procedure Engine</h3>
                 <p>Structured, evidence-based engineering protocols covering chemical mechanisms, step-by-step processes, post-treatment verification, and environmental considerations.</p>
               </div>
@@ -1050,6 +1107,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Machine Learning System Architecture & Benchmark Metrics -->
                 <h3>Machine Learning System Architecture &amp; Benchmark Metrics</h3>
                 <p>Reproduces the dataset's documented Potability label — illustrative statistical context, NOT a regulatory safety classifier</p>
               </div>
@@ -1059,21 +1117,25 @@
             </div>
             <div class="kpi-grid">
               <div class="kpi-card kpi-teal">
+                <!-- KPI: Selected Classifier -->
                 <span class="kpi-label">Selected Classifier</span>
                 <span class="kpi-value" id="mlLabSelected" style="font-size:22px;">–</span>
                 <span class="kpi-subtitle" id="mlLabAucSub">Loading from /api/model-info...</span>
               </div>
               <div class="kpi-card kpi-good">
+                <!-- KPI: Test Metrics (Threshold 0.5) -->
                 <span class="kpi-label">Test Metrics (Threshold 0.5)</span>
                 <span class="kpi-value" id="mlLabPrecRecall">–</span>
                 <span class="kpi-subtitle">Precision prioritized over recall at 0.5</span>
               </div>
               <div class="kpi-card">
+                <!-- KPI: Test Accuracy vs Baseline -->
                 <span class="kpi-label">Test Accuracy vs Baseline</span>
                 <span class="kpi-value" id="mlLabAcc">–</span>
                 <span class="kpi-subtitle" id="mlLabBaseline">Loading baseline...</span>
               </div>
               <div class="kpi-card kpi-warn">
+                <!-- KPI: Grouped & Temporal Splits -->
                 <span class="kpi-label">Grouped &amp; Temporal Splits</span>
                 <span class="kpi-value" id="mlLabSplitsAuc" style="font-size:18px;">–</span>
                 <span class="kpi-subtitle" id="mlLabSplitsDetail">District GroupKFold &amp; 80/20 Temporal</span>
@@ -1082,6 +1144,7 @@
 
             <div class="grid-2" style="margin-top:20px;">
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Supervised Test Confusion Matrix (at 0.5) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:12px;">Supervised Test Confusion Matrix (at 0.5)</h4>
                 <div class="table-responsive">
                   <table class="data-table" style="text-align:center;">
@@ -1103,6 +1166,7 @@
               </div>
 
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Candidate Model Selection Validation -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:12px;">Candidate Model Selection Validation</h4>
                 <div class="chart-container" style="height:220px;">
                   <canvas id="chartModelComparison"></canvas>
@@ -1113,6 +1177,7 @@
             <!-- Validation Splits + Dataset-Wide 4-Cell Matrix -->
             <div class="grid-2" style="margin-top:20px;">
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Evaluation Across Split Strategies -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Evaluation Across Split Strategies</h4>
                 <div class="table-responsive">
                   <table class="data-table">
@@ -1127,6 +1192,7 @@
               </div>
 
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Dataset-Wide Four-Cell Matrix Summary (Analyzed Samples) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Dataset-Wide Four-Cell Matrix Summary (Analyzed Samples)</h4>
                 <div class="table-responsive">
                   <table class="data-table">
@@ -1143,6 +1209,7 @@
 
             <!-- Global SHAP vs Permutation Importance -->
             <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <!-- BOX: Influential Parameters: Global SHAP vs Permutation Importance -->
               <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Influential Parameters: Global SHAP vs Permutation Importance</h4>
               <p style="font-size:12.5px; color:var(--text-main); margin-bottom:10px;">
                 <strong>Method Disagreement Note:</strong> Global mean |SHAP| measures how much each feature shifts model log-odds across samples, while permutation importance measures validation ROC-AUC drop when a feature is shuffled. They disagree on some features (e.g., <code>Organic_Carbon_mgL</code>, <code>Conductivity_uScm</code>, and <code>Hardness_mgL</code> can have near-zero or negative permutation importance despite non-zero SHAP values because tree splits can use correlated or noisy interactions that do not improve out-of-sample AUC).
@@ -1168,6 +1235,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Principal Component Analysis (PCA) -->
                 <h3>Principal Component Analysis (PCA)</h3>
                 <p>Dimensionality reduction, chemical variance breakdown, and 2D projection</p>
               </div>
@@ -1175,6 +1243,7 @@
 
             <div class="grid-2">
               <div>
+                <!-- BOX: Explained Variance Ratio per Component -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Explained Variance Ratio per Component</h4>
                 <div class="chart-container" style="height:280px;">
                   <canvas id="chartPcaVariance"></canvas>
@@ -1185,6 +1254,7 @@
               </div>
 
               <div>
+                <!-- BOX: 2D Principal Component Space (PC1 vs PC2) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">2D Principal Component Space (PC1 vs PC2)</h4>
                 <div class="chart-container" style="height:280px;">
                   <canvas id="chartPcaScatter"></canvas>
@@ -1196,6 +1266,7 @@
             </div>
 
             <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <!-- BOX: Principal Component Loadings (PC1 – PC3) -->
               <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Principal Component Loadings (PC1 – PC3)</h4>
               <div class="table-responsive">
                 <table class="data-table">
@@ -1218,6 +1289,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Unsupervised Cluster Analysis (K-Means) -->
                 <h3>Unsupervised Cluster Analysis (K-Means)</h3>
                 <p>Exploratory groupings across multi-parameter space</p>
               </div>
@@ -1228,16 +1300,19 @@
             </div>
             <div class="kpi-grid" style="margin-bottom:16px;">
               <div class="kpi-card">
+                <!-- KPI: Selected k & Test Silhouette -->
                 <span class="kpi-label">Selected k &amp; Test Silhouette</span>
                 <span class="kpi-value" id="valClusterSil">–</span>
                 <span class="kpi-subtitle">Range [-1, 1]; &lt; 0.25 indicates weak structure</span>
               </div>
               <div class="kpi-card">
+                <!-- KPI: Seed Stability (ARI) -->
                 <span class="kpi-label">Seed Stability (ARI)</span>
                 <span class="kpi-value" id="valClusterStab">–</span>
                 <span class="kpi-subtitle">&lt; 0.50 indicates unstable partitions</span>
               </div>
               <div class="kpi-card">
+                <!-- KPI: Agreement vs Potability (ARI / NMI) -->
                 <span class="kpi-label">Agreement vs Potability (ARI / NMI)</span>
                 <span class="kpi-value" id="valClusterPot">–</span>
                 <span class="kpi-subtitle">No relationship to dataset potability</span>
@@ -1246,6 +1321,7 @@
 
             <div class="grid-2">
               <div>
+                <!-- BOX: Cluster Partition Distribution -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Cluster Partition Distribution</h4>
                 <div class="chart-container" style="height:280px;">
                   <canvas id="chartClusterDist"></canvas>
@@ -1253,8 +1329,10 @@
               </div>
 
               <div>
+                <!-- BOX: Cluster Centroid Characteristics -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Cluster Centroid Characteristics</h4>
                 <div class="table-responsive">
+                  <!-- TABLE: tableClusterProfiles -->
                   <table class="data-table" id="tableClusterProfiles">
                     <thead>
                       <tr>
@@ -1277,6 +1355,7 @@
             </div>
             <div class="grid-2" style="margin-top:20px;">
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: K Selection (Silhouette per k=2..8) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">K Selection (Silhouette per k=2..8)</h4>
                 <div class="table-responsive">
                   <table class="data-table">
@@ -1296,6 +1375,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Unsupervised Anomaly Detection & False Alarm Audit -->
                 <h3>Unsupervised Anomaly Detection &amp; False Alarm Audit</h3>
                 <p>Isolation Forest + Local Outlier Factor (LOF) + Robust Z-Score statistical scoring</p>
               </div>
@@ -1303,6 +1383,7 @@
 
             <div class="grid-2">
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Distinguishing Anomalies vs Violations -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:8px;">Distinguishing Anomalies vs Violations</h4>
                 <p style="font-size:13px; color:var(--text-main); margin-bottom:12px;">
                   <strong>Scientific Principle:</strong> A statistical anomaly is a measurement combination rare relative to the training dataset. It is <em>not automatically hazardous or non-potable</em>.
@@ -1342,6 +1423,7 @@
               </div>
 
               <div>
+                <!-- BOX: Detector Agreement & Test Flag Rates -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Detector Agreement &amp; Test Flag Rates</h4>
                 <div class="chart-container" style="height:220px;">
                   <canvas id="chartAnomalyAgreement"></canvas>
@@ -1352,6 +1434,7 @@
 
             <!-- Synthetic-Injection Sanity Check -->
             <div class="card" style="background:#f8fafc; margin-top:20px;">
+              <!-- BOX: Synthetic-Injection Recall Sanity Check -->
               <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:6px;">Synthetic-Injection Recall Sanity Check</h4>
               <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
                 <strong>Sanity Check Only:</strong> The dataset has no ground-truth anomaly labels. Real anomaly accuracy cannot be measured; this table shows recall on synthetic single-feature shifts (3, 5, and 8 SD).
@@ -1371,6 +1454,7 @@
             <!-- False-Alarm Investigation (Explicit Deliverable) -->
             <div class="card" style="background:#f8fafc; margin-top:20px;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <!-- BOX: False-Alarm Investigation (Full Dataset vs BIS IS 10500:2012) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin:0;">False-Alarm Investigation (Full Dataset vs BIS IS 10500:2012)</h4>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <div class="btn-group" role="group" aria-label="False-alarm validity view selector">
@@ -1388,16 +1472,19 @@
               </div>
               <div class="kpi-grid" style="margin-bottom:14px;">
                 <div class="kpi-card kpi-warn">
+                  <!-- KPI: Unusual but Valid (No Exceedance in View) -->
                   <span class="kpi-label">Unusual but Valid (No Exceedance in View)</span>
                   <span class="kpi-value" id="faUnusualValidCount">–</span>
                   <span class="kpi-subtitle" id="faUnusualValidSub">Anomaly flagged, 0 limits exceeded</span>
                 </div>
                 <div class="kpi-card kpi-bad">
+                  <!-- KPI: Anomaly + Exceedance in View -->
                   <span class="kpi-label">Anomaly + Exceedance in View</span>
                   <span class="kpi-value" id="faViolationCount">–</span>
                   <span class="kpi-subtitle">Rule-based concern or violation</span>
                 </div>
                 <div class="kpi-card kpi-teal">
+                  <!-- KPI: Top Driving Parameters (Unusual Valid) -->
                   <span class="kpi-label">Top Driving Parameters (Unusual Valid)</span>
                   <span class="kpi-value" id="faTopDriver" style="font-size:16px;">–</span>
                   <span class="kpi-subtitle" id="faTopDriversList">Most frequent highest-|z| drivers</span>
@@ -1425,6 +1512,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Chemical Parameter Explainability & Importance -->
                 <h3>Chemical Parameter Explainability &amp; Importance</h3>
                 <p>TreeExplainer global SHAP values vs regulatory compliance limits</p>
               </div>
@@ -1432,6 +1520,7 @@
 
             <div class="grid-2">
               <div>
+                <!-- BOX: Global Model Feature Importance (Mean |SHAP|) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Global Model Feature Importance (Mean |SHAP|)</h4>
                 <div class="chart-container" style="height:320px;">
                   <canvas id="chartGlobalShap"></canvas>
@@ -1439,6 +1528,7 @@
               </div>
 
               <div>
+                <!-- BOX: Regulatory Standard Limits (BIS IS 10500:2012) -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Regulatory Standard Limits (BIS IS 10500:2012)</h4>
                 <div class="table-responsive">
                   <table class="data-table">
@@ -1473,21 +1563,25 @@
           <!-- Summary KPIs -->
           <div class="kpi-grid">
             <div class="kpi-card kpi-teal">
+              <!-- KPI: Monitored Restoration Stations -->
               <span class="kpi-label">Monitored Restoration Stations</span>
               <span class="kpi-value" id="lbKpiTotal">12</span>
               <span class="kpi-subtitle">Across Telangana Districts</span>
             </div>
             <div class="kpi-card kpi-good">
+              <!-- KPI: Converging / Improving -->
               <span class="kpi-label">Converging / Improving</span>
               <span class="kpi-value" id="lbKpiImproving">8</span>
               <span class="kpi-subtitle">Positive Water Quality Trajectory</span>
             </div>
             <div class="kpi-card kpi-bad">
+              <!-- KPI: Deteriorating Locations -->
               <span class="kpi-label">Deteriorating Locations</span>
               <span class="kpi-value" id="lbKpiDeteriorating">3</span>
               <span class="kpi-subtitle">Parameter Divergence Observed</span>
             </div>
             <div class="kpi-card kpi-warn">
+              <!-- KPI: Urgent Attention Required -->
               <span class="kpi-label">Urgent Attention Required</span>
               <span class="kpi-value" id="lbKpiUrgent">4</span>
               <span class="kpi-subtitle">Unresolved Alerts / High Stress</span>
@@ -1517,6 +1611,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Top 10 Most Improved Water Bodies -->
                 <h3 id="leaderboardTitle">Top 10 Most Improved Water Bodies</h3>
                 <p id="leaderboardDesc">Ranked by scientific convergence score towards BIS IS 10500:2012 permissible targets.</p>
               </div>
@@ -1526,6 +1621,7 @@
             </div>
 
             <div class="table-responsive">
+              <!-- TABLE: tableLeaderboard -->
               <table class="data-table" id="tableLeaderboard">
                 <thead>
                   <tr>
@@ -1552,6 +1648,7 @@
           <div class="card" style="margin-bottom:20px;">
             <div class="card-header">
               <div>
+                <!-- BOX: Cleaning In Progress Monitoring Dashboard -->
                 <h3>Cleaning In Progress Monitoring Dashboard</h3>
                 <p>Real-time oversight of active environmental remediation initiatives, treatment schedules, and compliance targets.</p>
               </div>
@@ -1568,11 +1665,13 @@
           <div class="card" style="margin-bottom:24px;">
             <div class="card-header">
               <div>
+                <!-- BOX: Active Restoration Pipeline -->
                 <h4>Active Restoration Pipeline</h4>
                 <p>All active projects with workflow state, lead agency, next audit dates, and management actions.</p>
               </div>
             </div>
             <div class="table-responsive">
+              <!-- TABLE: tableCleaningProjects -->
               <table class="data-table" id="tableCleaningProjects">
                 <thead>
                   <tr>
@@ -1599,6 +1698,7 @@
           <div class="card" style="margin-bottom:20px;">
             <div class="card-header">
               <div>
+                <!-- BOX: Day-by-Day Water Quality Improvement Tracking -->
                 <h3>Day-by-Day Water Quality Improvement Tracking</h3>
                 <p>Chronological multi-milestone evolution analysis (Day 1 &rarr; Day 5+) showing parameter trends, target thresholds, and deltas.</p>
               </div>
@@ -1611,18 +1711,22 @@
             <!-- Project Banner Summary -->
             <div id="dailyProjectBanner" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; background:#f8fafc; padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-light); margin-top:14px;">
               <div>
+                <!-- KPI: Station Name -->
                 <span class="kpi-label">Station Name</span>
                 <strong id="dpBannerName" style="font-size:14px; color:var(--navy-900);">–</strong>
               </div>
               <div>
+                <!-- KPI: Project Code & Status -->
                 <span class="kpi-label">Project Code &amp; Status</span>
                 <span id="dpBannerStatus" class="badge badge-teal">–</span>
               </div>
               <div>
+                <!-- KPI: Treatment Approach -->
                 <span class="kpi-label">Treatment Approach</span>
                 <strong id="dpBannerApproach" style="font-size:13px; color:var(--navy-900);">–</strong>
               </div>
               <div>
+                <!-- KPI: Overall Progress -->
                 <span class="kpi-label">Overall Progress</span>
                 <strong id="dpBannerProgress" style="font-size:16px; color:var(--teal-600);">–</strong>
               </div>
@@ -1631,6 +1735,7 @@
 
           <!-- Chronological Milestone Day-by-Day Cards -->
           <div style="margin-bottom:24px;">
+            <!-- BOX: Chronological Milestones Evolution -->
             <h4 style="font-size:15px; font-weight:700; color:var(--navy-900); margin-bottom:12px;">Chronological Milestones Evolution</h4>
             <div class="daily-milestone-grid" id="dailyMilestonesGrid"></div>
           </div>
@@ -1639,6 +1744,7 @@
           <div class="card" style="margin-bottom:24px;">
             <div class="card-header">
               <div>
+                <!-- BOX: Parameter Evolution Over Time vs BIS Permissible Limit -->
                 <h4>Parameter Evolution Over Time vs BIS Permissible Limit</h4>
                 <p>Tracks chemical recovery trajectory across chronological monitoring dates.</p>
               </div>
@@ -1666,11 +1772,13 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Complete Milestone Chemical Log & Baseline Delta -->
                 <h4>Complete Milestone Chemical Log &amp; Baseline Delta</h4>
                 <p>Comprehensive audit of all 9 chemical parameters across recorded restoration days.</p>
               </div>
             </div>
             <div class="table-responsive">
+              <!-- TABLE: tableDailyMilestones -->
               <table class="data-table" id="tableDailyMilestones">
                 <thead>
                   <tr>
@@ -1701,6 +1809,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Smart Water Restoration Intelligence -->
                 <h3>Smart Water Restoration Intelligence</h3>
                 <p>Register, track chemical parameter evolution across all 9 parameters, and evaluate restoration efficacy over time.</p>
               </div>
@@ -1710,6 +1819,7 @@
             </div>
 
             <div class="table-responsive">
+              <!-- TABLE: tableRestorationProjects -->
               <table class="data-table" id="tableRestorationProjects">
                 <thead>
                   <tr>
@@ -1731,6 +1841,7 @@
           <div class="card" id="cardProjectDetailView">
             <div class="card-header">
               <div>
+                <!-- BOX: Hussain Sagar Lake East Basin (REST-TS-HYD-001) -->
                 <h3 id="viewProjTitle">Hussain Sagar Lake East Basin (REST-TS-HYD-001)</h3>
                 <p id="viewProjApproach">Diffused Aeration, Bio-remediation &amp; Floating Wetlands</p>
               </div>
@@ -1744,20 +1855,24 @@
             <!-- Feature 5: Comprehensive Restoration Effectiveness Assessment -->
             <div class="card" style="margin-bottom:20px; border-left: 4px solid var(--teal-600); background:#fcfdfd;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
+                <!-- BOX: Restoration Effectiveness Evaluation -->
                 <h4 style="font-size:16px; font-weight:700; color:var(--navy-900);">Restoration Effectiveness Evaluation</h4>
                 <span class="badge" id="restoAssessmentBadge" style="font-size:13px; padding:6px 12px;">–</span>
               </div>
               <p id="restoAssessmentSummary" style="font-size:13.5px; color:var(--text-main); margin-top:6px;">–</p>
               <div class="grid-3" style="margin-top:14px;">
                 <div style="background:#ffffff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+                  <!-- KPI: Within Target Limits -->
                   <span class="kpi-label">Within Target Limits</span>
                   <strong id="restoWithinCount" style="font-size:20px; color:var(--emerald-600);">0 / 9</strong>
                 </div>
                 <div style="background:#ffffff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+                  <!-- KPI: Parameters Improving -->
                   <span class="kpi-label">Parameters Improving</span>
                   <strong id="restoImprovingCount" style="font-size:20px; color:var(--teal-600);">0</strong>
                 </div>
                 <div style="background:#ffffff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light);">
+                  <!-- KPI: Parameters Deteriorating -->
                   <span class="kpi-label">Parameters Deteriorating</span>
                   <strong id="restoDeterioratingCount" style="font-size:20px; color:var(--rose-600);">0</strong>
                 </div>
@@ -1768,11 +1883,13 @@
             <div class="card" style="margin-bottom:20px;">
               <div class="card-header">
                 <div>
+                  <!-- BOX: Parameter-Wise Tracking Across Restoration Milestones -->
                   <h4>Parameter-Wise Tracking Across Restoration Milestones</h4>
                   <p>Evaluates every measurement against acceptable intervals rather than assuming monotonic changes.</p>
                 </div>
               </div>
               <div class="table-responsive">
+                <!-- TABLE: tableParamTracking -->
                 <table class="data-table" id="tableParamTracking">
                   <thead>
                     <tr>
@@ -1793,6 +1910,7 @@
             <!-- Before vs After Comparison Row -->
             <div class="grid-2">
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Baseline vs Latest Chemical Concentrations -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Baseline vs Latest Chemical Concentrations</h4>
                 <div class="chart-container" style="height:280px;">
                   <canvas id="chartRestoParamComparison"></canvas>
@@ -1800,6 +1918,7 @@
               </div>
 
               <div class="card" style="background:#f8fafc;">
+                <!-- BOX: Turbidity & pH Recovery Progress -->
                 <h4 style="font-size:14px; color:var(--navy-900); margin-bottom:10px;">Turbidity &amp; pH Recovery Progress</h4>
                 <div class="chart-container" style="height:280px;">
                   <canvas id="chartRestoTimeline"></canvas>
@@ -1809,6 +1928,7 @@
 
             <!-- Milestone Progress Timeline -->
             <div style="margin-top:20px;">
+              <!-- BOX: Monitoring History & Milestone Log -->
               <h4 style="font-size:15px; color:var(--navy-900); margin-bottom:12px;">Monitoring History &amp; Milestone Log</h4>
               <div class="timeline" id="projectTimeline"></div>
             </div>
@@ -1817,6 +1937,7 @@
             <div style="margin-top:28px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                 <div>
+                  <!-- BOX: Intervention & Cleaning Activity Log -->
                   <h4 style="font-size:15px; color:var(--navy-900); font-weight:700;">Intervention &amp; Cleaning Activity Log</h4>
                   <p style="font-size:12.5px; color:var(--text-muted);">Documented field engineering interventions, jar tests, and maintenance operations.</p>
                 </div>
@@ -1836,6 +1957,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Historical Water Quality Intelligence -->
                 <h3>Historical Water Quality Intelligence</h3>
                 <p>Audit multi-year trends, repeated anomalies, and distinct water source deterioration</p>
               </div>
@@ -1857,6 +1979,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Automated Deterioration & Adaptive Restoration Alerts -->
                 <h3>Automated Deterioration &amp; Adaptive Restoration Alerts</h3>
                 <p>Triggered whenever chemical parameters deteriorate away from acceptable limits, prompting engineering review and alternative procedures.</p>
               </div>
@@ -1873,6 +1996,7 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <!-- BOX: Consolidated Environmental & Restoration Intelligence Report -->
                 <h3>Consolidated Environmental &amp; Restoration Intelligence Report</h3>
                 <p>Exportable scientific assessment suitable for stakeholders, engineers, and academic demonstrations</p>
               </div>
@@ -1889,21 +2013,26 @@
 
               <div class="grid-3" style="margin-bottom:24px;">
                 <div class="card" style="background:#f8fafc;">
+                  <!-- KPI: Total Recorded Samples -->
                   <span class="kpi-label">Total Recorded Samples</span>
                   <span class="kpi-value" id="reportKpiTotal" style="font-size:24px;">38,500</span>
                 </div>
                 <div class="card" style="background:#f8fafc;">
+                  <!-- KPI: Potability Compliance -->
                   <span class="kpi-label">Potability Compliance</span>
                   <span class="kpi-value" id="reportKpiCompliance" style="font-size:24px; color:var(--teal-600);">24.8%</span>
                 </div>
                 <div class="card" style="background:#f8fafc;">
+                  <!-- KPI: Active Restorations -->
                   <span class="kpi-label">Active Restorations</span>
                   <span class="kpi-value" id="reportKpiRestorations" style="font-size:24px; color:var(--emerald-600);">15 Active</span>
                 </div>
               </div>
 
+              <!-- BOX: Active Restoration Projects Grid -->
               <h3 style="font-size:16px; margin-bottom:12px; color:var(--navy-900);">Active Restoration Projects Grid</h3>
               <div class="table-responsive" style="margin-bottom:20px;">
+                <!-- TABLE: reportProjectsTable -->
                 <table class="data-table" id="reportProjectsTable">
                   <thead>
                     <tr>
@@ -1918,11 +2047,13 @@
                 </table>
               </div>
 
+              <!-- BOX: Executive Summary -->
               <h3 style="font-size:16px; margin-bottom:12px; color:var(--navy-900);">Executive Summary</h3>
               <p style="font-size:13.5px; color:var(--text-main); margin-bottom:16px;">
                 Across 33 districts and 5 distinct water source categories, screening integrates a HistGradientBoosting supervised classifier with three unsupervised anomaly detectors (Isolation Forest, Local Outlier Factor, and Robust Z-Score). Regulatory evaluation enforces BIS IS 10500:2012 permissible limits without conflating statistical anomalies with confirmed health violations.
               </p>
 
+              <!-- BOX: Active Restoration Progress -->
               <h3 style="font-size:16px; margin-bottom:12px; color:var(--navy-900);">Active Restoration Progress</h3>
               <p style="font-size:13.5px; color:var(--text-main); margin-bottom:16px;">
                 Project REST-TS-HYD-001 (Hussain Sagar Lake East Basin) demonstrates consistent chemical parameter recovery under diffused micro-bubble aeration and floating wetlands. Turbidity has decreased from a baseline of 8.65 NTU to 3.8 NTU (below the 5.0 NTU limit), and pH has stabilized to 7.65.
@@ -1938,9 +2069,11 @@
   <div class="modal-overlay" id="modalRegisterProject" role="dialog" aria-modal="true" aria-labelledby="modalRegisterProjectTitle" style="display:none;">
     <div class="modal-content">
       <div class="modal-header">
+        <!-- BOX: Register Monitoring Location Restoration Project -->
         <h3 id="modalRegisterProjectTitle">Register Monitoring Location Restoration Project</h3>
         <button type="button" class="close-btn" aria-label="Close register project modal" onclick="closeModal('modalRegisterProject');">&times;</button>
       </div>
+      <!-- FORM: formRegisterRestoration -->
       <form id="formRegisterRestoration">
         <div class="form-grid">
           <div class="form-group">
@@ -1982,9 +2115,11 @@
   <div class="modal-overlay" id="modalAddMeasurement" role="dialog" aria-modal="true" aria-labelledby="modalAddMeasurementTitle" style="display:none;">
     <div class="modal-content">
       <div class="modal-header">
+        <!-- BOX: Upload Restoration Monitoring Reading -->
         <h3 id="modalAddMeasurementTitle">Upload Restoration Monitoring Reading</h3>
         <button type="button" class="close-btn" aria-label="Close add measurement modal" onclick="closeModal('modalAddMeasurement');">&times;</button>
       </div>
+      <!-- FORM: formAddRestoMeasurement -->
       <form id="formAddRestoMeasurement">
         <div class="form-grid">
           <div class="form-group">
@@ -2023,9 +2158,11 @@
   <div class="modal-overlay" id="modalUpdateStatus" role="dialog" aria-modal="true" aria-labelledby="modalUpdateStatusTitle" style="display:none;">
     <div class="modal-content" style="max-width:520px;">
       <div class="modal-header">
+        <!-- BOX: Update Restoration Project Status -->
         <h3 id="modalUpdateStatusTitle">Update Restoration Project Status</h3>
         <button type="button" class="close-btn" aria-label="Close update status modal" onclick="closeModal('modalUpdateStatus');">&times;</button>
       </div>
+      <!-- FORM: formUpdateStatus -->
       <form id="formUpdateStatus">
         <input type="hidden" id="updateStatusProjectId" />
         <div class="form-group">
@@ -2064,9 +2201,11 @@
   <div class="modal-overlay" id="modalLogActivity" role="dialog" aria-modal="true" aria-labelledby="modalLogActivityTitle" style="display:none;">
     <div class="modal-content" style="max-width:600px;">
       <div class="modal-header">
+        <!-- BOX: Log Restoration / Treatment Intervention -->
         <h3 id="modalLogActivityTitle">Log Restoration / Treatment Intervention</h3>
         <button type="button" class="close-btn" aria-label="Close log activity modal" onclick="closeModal('modalLogActivity');">&times;</button>
       </div>
+      <!-- FORM: formLogActivity -->
       <form id="formLogActivity">
         <div class="form-grid">
           <div class="form-group">
@@ -2117,6 +2256,7 @@
   <div class="modal-overlay" id="modalAuth" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" style="display:none;">
     <div class="modal-content" style="max-width:460px;">
       <div class="modal-header">
+        <!-- BOX: Sign In to FluvioIntel -->
         <h3 id="authModalTitle">Sign In to FluvioIntel</h3>
         <button type="button" class="close-btn" id="btnCloseAuthModal" aria-label="Close authentication modal">&times;</button>
       </div>
@@ -2125,6 +2265,7 @@
         <button type="button" class="btn btn-sm btn-secondary" id="tabBtnRegister">Register</button>
       </div>
       <div id="authErrorMsg" role="alert" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:var(--radius-sm); font-size:12.5px; margin-bottom:12px;"></div>
+      <!-- FORM: formAuthLogin -->
       <form id="formAuthLogin" novalidate>
         <div class="form-group">
           <label for="authLoginEmail">Email Address</label>
@@ -2145,6 +2286,7 @@
           <button type="submit" class="btn btn-primary" id="btnSubmitLogin">Sign In</button>
         </div>
       </form>
+      <!-- FORM: formAuthRegister -->
       <form id="formAuthRegister" style="display:none;" novalidate>
         <div class="form-group">
           <label for="authRegName">Full Name</label>
@@ -2184,9 +2326,11 @@
   <div class="modal-overlay" id="modalEditProject" role="dialog" aria-modal="true" style="display:none;">
     <div class="modal-content" style="max-width:560px;">
       <div class="modal-header">
+        <!-- BOX: Edit Restoration Project -->
         <h3>Edit Restoration Project</h3>
         <button type="button" class="close-btn" aria-label="Close edit project modal" onclick="closeModal('modalEditProject');">&times;</button>
       </div>
+      <!-- FORM: formEditProject -->
       <form id="formEditProject">
         <input type="hidden" id="editProjectId" />
         <div class="form-group">
@@ -2223,9 +2367,11 @@
   <div class="modal-overlay" id="modalEditMeasurement" role="dialog" aria-modal="true" style="display:none;">
     <div class="modal-content" style="max-width:600px;">
       <div class="modal-header">
+        <!-- BOX: Edit Monitoring Measurement -->
         <h3>Edit Monitoring Measurement</h3>
         <button type="button" class="close-btn" aria-label="Close edit measurement modal" onclick="closeModal('modalEditMeasurement');">&times;</button>
       </div>
+      <!-- FORM: formEditMeasurement -->
       <form id="formEditMeasurement">
         <input type="hidden" id="editMeasProjectId" />
         <input type="hidden" id="editMeasId" />
@@ -2257,6 +2403,7 @@
   <div class="modal-overlay" id="modalConfirmDelete" role="dialog" aria-modal="true" style="display:none;">
     <div class="modal-content" style="max-width:440px;">
       <div class="modal-header">
+        <!-- BOX: Confirm Deletion -->
         <h3 id="confirmDeleteTitle">Confirm Deletion</h3>
         <button type="button" class="close-btn" aria-label="Close delete confirmation" onclick="closeModal('modalConfirmDelete');">&times;</button>
       </div>
