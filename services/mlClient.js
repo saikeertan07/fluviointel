@@ -1,9 +1,13 @@
+// ==================================================
+// FEATURE: External ML Predictions (ngrok /api/predict) & Health Client
+// ==================================================
 const config = require("./config");
 const { ApiError } = require("./errors");
 
 const NGROK_UNREACHABLE_MSG =
   "The external ML service is not reachable. Check that the ngrok tunnel is running and EXTERNAL_ML_URL is current.";
 
+/** getBaseUrl(none) — Handles get base url operation. */
 function getBaseUrl() {
   const base = (
     config.mlBaseUrl ||
@@ -17,6 +21,7 @@ function getBaseUrl() {
   return base;
 }
 
+/** call(pathname, options = {}) — Handles call operation. */
 async function call(pathname, options = {}) {
   const base = getBaseUrl();
   const cleanPath = pathname.startsWith("/") ? pathname : "/" + pathname;
@@ -58,6 +63,7 @@ async function call(pathname, options = {}) {
   }
 }
 
+/** normalizePredictResponse(sample, ext) — Handles normalize predict response operation. */
 function normalizePredictResponse(sample, ext) {
   const raw = ext && typeof ext === "object" ? ext : {};
   const potVal = raw.Potability ?? raw.potability;
@@ -98,6 +104,7 @@ function normalizePredictResponse(sample, ext) {
   };
 }
 
+/** externalPredict(sample) — Handles external predict operation. */
 async function externalPredict(sample) {
   if (!sample) return null;
   try {
@@ -120,6 +127,7 @@ async function externalPredict(sample) {
   }
 }
 
+/** infer(samples) — Handles infer operation. */
 async function infer(samples) {
   const list = Array.isArray(samples) ? samples : [];
   const results = new Array(list.length);
@@ -154,6 +162,7 @@ async function infer(samples) {
 
 let modelInfoCache = null;
 
+/** modelInfo(none) — Handles model info operation. */
 async function modelInfo() {
   getBaseUrl();
   if (!modelInfoCache) {
@@ -164,13 +173,14 @@ async function modelInfo() {
         "pH", "Hardness_mgL", "TDS_mgL", "Chloramines_mgL",
         "Sulfate_mgL", "Conductivity_uScm", "Organic_Carbon_mgL",
         "Trihalomethanes_ugL", "Turbidity_NTU",
-      ],
+      ].map((name) => ({ name })),
       metrics: null,
     };
   }
   return modelInfoCache;
 }
 
+/** health(none) — Handles health operation. */
 async function health() {
   await call("/api/health", { method: "GET", timeoutMs: 5000 }).catch(async (err) => {
     if (err instanceof ApiError && err.code === "ML_SERVICE_UNAVAILABLE") throw err;
