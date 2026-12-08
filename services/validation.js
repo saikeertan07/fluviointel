@@ -12,8 +12,12 @@ function validateSample(input, features) {
   if (!isObj(input)) throw new ApiError(400, "INVALID_BODY", "Request body must be a JSON object.");
   if (!isObj(input.measurements)) throw new ApiError(400, "INVALID_BODY", "Body must contain a 'measurements' object, e.g. {\"measurements\": {\"pH\": 7.2, ...}}.");
 
+  const normFeatures = (features || []).map((f) =>
+    typeof f === "string" ? { name: f, required: false, training_range: null } : f
+  );
+
   const byLower = new Map();
-  for (const f of features) {
+  for (const f of normFeatures) {
     byLower.set(f.name.toLowerCase(), f.name);
   }
   for (const [alias, canon] of Object.entries(config.aliases)) byLower.set(alias, canon);
@@ -24,7 +28,7 @@ function validateSample(input, features) {
   for (const [key, raw] of Object.entries(input.measurements)) {
     const canon = byLower.get(key.toLowerCase());
     if (!canon) {
-      errors.push({ field: key, code: "UNKNOWN_FIELD", message: `Unknown measurement '${key}'. Accepted: ${features.map((f) => f.name).join(", ")}.` });
+      errors.push({ field: key, code: "UNKNOWN_FIELD", message: `Unknown measurement '${key}'. Accepted: ${normFeatures.map((f) => f.name).join(", ")}.` });
       continue;
     }
     if (canon !== key) aliasUsed.push(`${key} -> ${canon}`);
@@ -36,7 +40,7 @@ function validateSample(input, features) {
   }
 
   const clean = {};
-  for (const f of features) {
+  for (const f of normFeatures) {
     const raw = values[f.name];
     if (raw === undefined || raw === null) {
       if (f.required) errors.push({ field: f.name, code: "MISSING_REQUIRED", message: `'${f.name}' is required.` });
@@ -54,13 +58,15 @@ function validateSample(input, features) {
       errors.push({ field: f.name, code: "OUT_OF_PHYSICAL_RANGE", message: `pH must be between 0 and 14 (got ${raw}).` });
       continue;
     }
-    const [lo, hi] = f.training_range;
-    if (f.name !== "pH" && raw > hi * config.sanityCapFactor) {
-      errors.push({ field: f.name, code: "IMPLAUSIBLE_VALUE", message: `'${f.name}'=${raw} is more than ${config.sanityCapFactor}x the largest value seen in training (${hi}); check units.` });
-      continue;
-    }
-    if (raw < lo || raw > hi) {
-      warnings.push({ field: f.name, code: "OUTSIDE_TRAINING_RANGE", message: `'${f.name}'=${raw} is outside the training range [${lo}, ${hi}]; model outputs are extrapolations and less reliable.` });
+    if (Array.isArray(f.training_range)) {
+      const [lo, hi] = f.training_range;
+      if (f.name !== "pH" && raw > hi * config.sanityCapFactor) {
+        errors.push({ field: f.name, code: "IMPLAUSIBLE_VALUE", message: `'${f.name}'=${raw} is more than ${config.sanityCapFactor}x the largest value seen in training (${hi}); check units.` });
+        continue;
+      }
+      if (raw < lo || raw > hi) {
+        warnings.push({ field: f.name, code: "OUTSIDE_TRAINING_RANGE", message: `'${f.name}'=${raw} is outside the training range [${lo}, ${hi}]; model outputs are extrapolations and less reliable.` });
+      }
     }
     clean[f.name] = raw;
   }
