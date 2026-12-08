@@ -1,3 +1,6 @@
+// ==================================================
+// FEATURE: Application Bootstrap, Security (Helmet/CSP), Rate Limiting & Stakeholder Role Middleware
+// ==================================================
 require("dotenv").config();
 const path = require("path");
 const express = require("express");
@@ -56,6 +59,10 @@ app.use("/api/", (req, res, next) => {
   const role = req.headers["x-user-role"];
   if (!role || ["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
   if (role === "Viewer") {
+    const p = req.path || "";
+    if (req.method === "POST" && (p === "/analyze" || p === "/batch-analyze" || p === "/predict" || p === "/anomaly-detection" || p.startsWith("/auth/"))) {
+      return next();
+    }
     return res.status(403).json({ success: false, error: "Role 'Viewer' is read-only and cannot perform write actions." });
   }
   if (role === "Field Analyst") {
@@ -85,6 +92,7 @@ app.use((err, _req, res, _next) => {
   });
 });
 
+/** ensureDatabaseReady(none) — Handles ensure database ready operation. */
 async function ensureDatabaseReady() {
   try {
     const [rows] = await pool.query("SELECT COUNT(*) AS cnt FROM districts");
